@@ -37,4 +37,4 @@ Meeting with Young, Tyler, Kishori, Niels, and Steven to discuss ML TreeMap and 
 * Per Bork's Group
 
 #### Update NCBI:
-* NCBI Updater Application Note... gwakn' and awkin'
+* NCBI Updater Application Note... no more gwakn' and awkin'
