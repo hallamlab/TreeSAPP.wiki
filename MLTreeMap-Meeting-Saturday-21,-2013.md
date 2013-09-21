@@ -1,6 +1,5 @@
-Welcome to the mltreemap wiki!
+Meeting with Young, Tyler, Kishori, Niels, and Steven to discuss ML TreeMap and Single Cell Quality Control.
 
-### Meeting Saturday 21, 2013
 #### 1. Need to get existing ML-TreeMap code up onto GitHub. (v1.0)
 #### 2. Version for Publish into BMC Bioinformatics: *MLTreeUpdater*: create_new_func_tree.py, create_trees_utility.py (v.1.5)
 * tree updater module for publication
