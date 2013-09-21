@@ -21,7 +21,7 @@ Welcome to the mltreemap wiki!
 #### 4. Distributed RAxML
 * distributed abstraction to MPI version
 
-#### 5. MDM GEBA Tree
+#### 5. Update Tree of Life to MDM GEBA Tree
 * Add MDM to Sigarelli Tree of Life
 * make the most robust tree of life for binning
 * that is much easier to update
