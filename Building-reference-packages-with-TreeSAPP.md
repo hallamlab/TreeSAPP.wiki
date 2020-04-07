@@ -113,7 +113,7 @@ of a single location. These are not copied automatically for two reasons:
 1. Prevent over-writing existing refpkgs that users may want to retain (sentimental value, etc.)
 2. Give the user an opportunity to inspect and test the refpkg before (blindly) using it for analyses
 
-This brings us, dear reader, to evaluating the quality of refpkgs with [`treesapp purity`](https://github.com/hallamlab/TreeSAPP/blob/master/docs/purity_tutorial.md).
+This brings us, dear reader, to evaluating the quality of refpkgs with [`treesapp purity`](https://github.com/hallamlab/TreeSAPP/wiki/Testing-the-functional-purity-of-reference-packages).
 
 An upcoming tutorial will show you how to estimate the taxonomic classification accuracy with your new refpkg using `treesapp evaluate`. 
   
