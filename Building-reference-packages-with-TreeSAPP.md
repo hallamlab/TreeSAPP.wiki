@@ -1,4 +1,4 @@
-# Building new reference packages for TreeSAPP
+# Building reference packages with TreeSAPP
 
 This tutorial is meant for users who would like to analyze a gene family lacking an associated TreeSAPP reference package (refpkg).
  This tutorial is also useful to people who find a refpkg is
