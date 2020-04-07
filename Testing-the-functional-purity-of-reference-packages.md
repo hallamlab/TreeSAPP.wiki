@@ -61,7 +61,7 @@ treesapp purity -i dev_utils/TIGRFAM_seed_named.faa -x dev_utils/TIGRFAM_info.ts
 
 `-p treesapp/data/` specifies the path to the RefPkg, indicating that this RefPkg was created and
  individual HMM, alignment, tree and lineage information files were copied to their respective directories
-  (details can be found in the [treesapp create tutorial](https://github.com/hallamlab/TreeSAPP/blob/master/docs/Marker_package_creation_tutorial.md)).
+  (details can be found in the [treesapp create tutorial](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP)).
 
 ## Output
 
