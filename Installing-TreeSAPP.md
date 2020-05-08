@@ -16,7 +16,7 @@ If you're working in an HPC environment and don't have conda installed, we also 
 [singularity](https://sylabs.io/guides/3.5/user-guide/) container available:
 ```bash
 singularity pull library://cmorganl/default/treesapp
-singularity exec treesapp.sif
+singularity exec treesapp.sif treesapp
 ```
 
 ### PyPI
