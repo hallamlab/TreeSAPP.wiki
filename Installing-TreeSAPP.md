@@ -9,7 +9,7 @@ TreeSAPP and most of its dependencies can be installed in its own environment us
 conda create -n treesapp_cenv -c bioconda -c conda-forge treesapp
 conda activate treesapp_cenv
 ```
-If you plan on building your own reference packages you will also require [USEARCH](https://www.drive5.com/usearch/).
+If you plan on building your own reference packages you will also require [USEARCH](https://www.drive5.com/usearch/) and [OD-Seq](https://github.com/hallamlab/TreeSAPP/wiki/Installing-TreeSAPP-dependencies#od-seq).
 
 ### Singularity
 If you're working in an HPC environment and don't have conda installed, we also have a 
