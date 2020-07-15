@@ -19,7 +19,7 @@
 
 In this tutorial we will cover most of the available modules in TreeSAPP: `create`, `package`, `purity`, `evaluate`, `assign`, and `update`.
 
-The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes, PmoA and AmoA, respectively.
+The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
 
 # Prerequisites
 
@@ -65,25 +65,25 @@ cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa >PmoA_AmoA_seed.faa  # Create the inp
 treesapp create \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot -p 0.97 \
 --fastx_input PmoA_AmoA_seed.faa \
--c P_AmoA \
---output P_AmoA_seed
+-c XmoA \
+--output XmoA_seed
 ```
 
-The final reference package file is located in ./P_AmoA_seed/final_outputs/P_AmoA_build.pkl. This file contains all the individual components of a reference package (multiple sequence alignment, profile HMM, phylogenetic tree, taxonomic lineages) as well as some other data. These files were bundled up using the [joblib](https://joblib.readthedocs.io/en/latest/persistence.html) Python library. They can be accessed individually using the submodule `treesapp package`.
+The final reference package file is located in ./XmoA_seed/final_outputs/XmoA_build.pkl. This file contains all the individual components of a reference package (multiple sequence alignment, profile HMM, phylogenetic tree, taxonomic lineages) as well as some other data. These files were bundled up using the [joblib](https://joblib.readthedocs.io/en/latest/persistence.html) Python library. They can be accessed individually using the submodule `treesapp package`.
 
 You'll notice that you're prompted to edit the 'refpkg_code' attribute of the reference package once `treesapp create` finished:
 
 ```
 To integrate this package for use in TreeSAPP the following steps must be performed:
 1. Replace the current refpkg_code 'Z1111' with:
-`treesapp package edit refpkg_code $code --overwrite --refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl` where $code is a unique identifier.
-2. Copy P_AmoA_seed/final_outputs/P_AmoA_build.pkl to a directory containing other reference packages you want to analyse. This may be in treesapp_venv/lib/python3.7/site-packages/treesapp//data/ or elsewhere
+`treesapp package edit refpkg_code $code --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl` where $code is a unique identifier.
+2. Copy XmoA_seed/final_outputs/XmoA_build.pkl to a directory containing other reference packages you want to analyse. This may be in treesapp_venv/lib/python3.7/site-packages/treesapp//data/ or elsewhere
 ```
 
 This code must be unique across all the reference packages you're using and follow the same format: first character is alphabetical, followed by four numbers. It's assigned the temporary string 'Z1111' but should be changed if you're using multiple reference packages. Let's change it to 'N0102' with:
 
 ```bash
-treesapp package edit refpkg_code N0102 --overwrite --refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl
+treesapp package edit refpkg_code N0102 --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
 If you plan on just using this one reference package then you don't *really* need to worry about changing it.
@@ -100,15 +100,15 @@ The TIGRFAM database is fairly comprehensive, representing 4488 different groups
 ```bash
 treesapp purity \
 --trim_align -m prot -n 4 \
--r P_AmoA_seed/final_outputs/P_AmoA_build.pkl \
+-r XmoA_seed/final_outputs/XmoA_build.pkl \
 --extra_info TIGRFAM_info.tsv \
 -i TIGRFAM_seed_named.faa \
---output P_AmoA_purity/
+--output XmoA_purity/
 ```
 
 The important bit of the output should look like this:
 ```
-Summarizing assignments for reference package P_AmoA
+Summarizing assignments for reference package XmoA
 Ortholog	Hits	Leaves	Tree-coverage	Description
 --------------------------------------------------------------------------------
 TIGR03080	3	3	7.3	methane monooxygenase/ammonia monooxygenase, subunit A
@@ -127,7 +127,7 @@ To use the PmoA and AmoA reference package we've built instead of any other refe
 ```bash
 treesapp assign \
 -n 4 -m prot --trim_align \
---refpkg_dir P_AmoA_seed/final_outputs/ \
+--refpkg_dir XmoA_seed/final_outputs/ \
 --fastx_input p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
 --output p_amoA_FunGene9.5_isolates_assign/
 ```
@@ -139,8 +139,8 @@ The command should take a few seconds to run and if you see a 'TreeSAPP has fini
 ## iTOL
 
 First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL).
-Navigate to https://itol.embl.de/ using a web browser. Open the directory `p_amoA_FunGene9.5_isolates_assign/iTOL_output/P_AmoA/` and upload the file P_AmoA_complete_profile.jplace. This JPlace file contains both the phylogeny and the location of the placements that will be visualized.  
-Next, navigate to the page displaying the phylogeny and click-and-drag the file `P_AmoA_labels.txt` into the iTOL window. This should convert the TreeSAPP identifiers (e.g. 1_P_AmoA) to more useful descriptions with the organism name and accession for each leaf node.  
+Navigate to https://itol.embl.de/ using a web browser. Open the directory `p_amoA_FunGene9.5_isolates_assign/iTOL_output/XmoA/` and upload the file XmoA_complete_profile.jplace. This JPlace file contains both the phylogeny and the location of the placements that will be visualized.  
+Next, navigate to the page displaying the phylogeny and click-and-drag the file `XmoA_labels.txt` into the iTOL window. This should convert the TreeSAPP identifiers (e.g. 1_XmoA) to more useful descriptions with the organism name and accession for each leaf node.  
 Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and the figure should look identical to this:
 
 ![FunGene PmoA and AmoA mapped onto the reference phylogenym, viewed using iTOL](https://github.com/hallamlab/TreeSAPP/blob/master/docs/P_AmoA_tutorial_iTOL.png)
@@ -156,9 +156,9 @@ It is a tab-delimited table that can be read by a variety of tools. I tend to do
 Here are the first few lines from `p_amoA_FunGene9.5_isolates_assign/final_outputs/marker_contig_map.tsv`:
 ```
 Sample	Query	Marker	Length	Taxonomy	Confident_Taxonomy	Abundance	iNode	LWR	EvoDist	Distances
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69919  coded_by=<1..>626,organism=Nitrosospira sp. GS832,definition=ammonia monooxygenase subunit A	P_AmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	1.0	2	1.0	0.006	0.0,0.006,0.0
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69922  coded_by=<1..>626,organism=Nitrosospira sp. NIJS16,definition=ammonia monooxygenase subunit A	P_AmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	1.0	3	1.0	0.03	0.012,0.018,0.0
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	P_AmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	1.0	5	0.3498758655	0.044	0.006,0.006,0.032
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69919  coded_by=<1..>626,organism=Nitrosospira sp. GS832,definition=ammonia monooxygenase subunit A	XmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	1.0	2	1.0	0.006	0.0,0.006,0.0
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69922  coded_by=<1..>626,organism=Nitrosospira sp. NIJS16,definition=ammonia monooxygenase subunit A	XmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	1.0	3	1.0	0.03	0.012,0.018,0.0
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	XmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	1.0	5	0.3498758655	0.044	0.006,0.006,0.032
 ```
 
 Here are the fields and a brief description of each:
@@ -176,20 +176,20 @@ Here are the fields and a brief description of each:
 
 # Update the reference package with new sequences
 
-The P_AmoA_seed reference package was pretty small with just 41 sequences (information was retrieved using `treesapp package view num_seqs -r P_AmoA_seed/final_outputs/P_AmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
+The XmoA_seed reference package was pretty small with just 41 sequences (information was retrieved using `treesapp package view num_seqs -r XmoA_seed/final_outputs/XmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
 
 You have already seen many of these flags and arguments before and they're used again here just to remind TreeSAPP that we want results fast. A couple of new ones are used though.  
 `treesapp update` relies on the outputs produced by `treesapp assign`, it won't take just any old FASTA file. So we'll guide it to the relevant output directory with `--treesapp_output p_amoA_FunGene9.5_isolates_assign/`. From there it will figure out what sequences were classified and what their assigned lineages were.  
 By default TreeSAPP will use the lineage that was assigned to each classified query sequence from the `treesapp assign` outputs. Since these sequences are from FunGene (and originally GenBank) they have NCBI accessions, meaning we can use that information to download their true taxonomic lineages. To activate that we use the `--skip_assign` flag.  
-Lastly, we must give it the path to the reference package to update with `--refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl`.
+Lastly, we must give it the path to the reference package to update with `--refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl`.
 
 ```bash
 treesapp update \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot \
 --fastx_input PmoA_AmoA_seed.faa \
---output P_AmoA_FunGene_update/ \
+--output XmoA_FunGene_update/ \
 --skip_assign --treesapp_output p_amoA_FunGene9.5_isolates_assign/ \
---refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl
+--refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
 Alright, it looks like 45 new sequences were introduced to the reference package, bringing the total to 86 sequences and more than doubling it's previous size! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
@@ -200,7 +200,21 @@ Protein families vary in their evolutionary complexity; many, especially genes i
 
 ## Manual annotation in iTOL
 
+The first step towards annotating functional features for individual reference packages is making a mapping file between tree nodes and functional information. This can be accomplished using iTOL's interface.
+
+For this you will need two web browser windows open - one for the phylogeny with TreeSAPP IDs and the other for the phylogeny with taxonomy and accession IDs for each leaf node, made by dragging `XmoA_labels.txt` into the iTOL window. If you are familiar with the topology of the phylogeny and/or the sequences in the phylogeny you can begin colouring the clades.
+
+To colour the clades begin by clicking on a node and under the "Editing" section of the toolbar, hover over "Color" and select "New color range". Fill in the colour range label, select a colour to represent the clade and click "Create new color range". Repeat for all clades to be annotated then save all changes.  
+When all of the clades have been annotated you can then export the coloured ranges file. Navigate to the "Export" page of the "Controls" toolbar in the top right corner of the viewer. Change the format to "Colors and styles annotation" then click "Export" and download the file to the tutorial directory, changing the default name to "XmoA_Function_colors.txt". 
+
 ## Reclassify and layer annotations onto classification table
+
+```bash
+treesapp layer \
+--colours_style XmoA_Function_colors.txt \
+--refpkg_dir XmoA_FunGene_update/final_outputs/ \
+--treesapp_output p_amoA_FunGene9.5_isolates_update2_assign/
+```
 
 # References
 
