@@ -20,6 +20,7 @@ Next, download the fasta files we'll be using to create and update our PmoA and 
 ```bash
 wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/P_AmoA/TIGR03080.faa
 wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/P_AmoA/ENOG5028JPK_EggNOGv5.faa
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/P_AmoA/p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa
 ```
 
 There are some additional files that we'll use to evaluate the quality of the final reference package as well.
@@ -32,9 +33,9 @@ wget https://raw.githubusercontent.com/hallamlab/TreeSAPP/master/dev_utils/TIGRF
 
 # Create a reference package
 
-This section will rely on the submodule `treesapp create` which has been explained in greater detail before [here](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP).
+This section will rely on the submodule `treesapp create` which has been explained in greater detail [here](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP).
 
-When building reference packages, it is always best to start with sequences that you can trust. Although at times you may have to settle for sequences that were automatically annotated based on sequence homology based on pairwise alignment, if you can source manually curated sequences -- such as those hosted by SwissProt -- always use those. They can be used 
+When building reference packages, it is always best to start with sequences that you can trust. Although at times you may have to settle for sequences that were automatically annotated based on sequence homology inferred by pairwise alignment, if you can source manually curated sequences -- such as those hosted by SwissProt -- always use those. They can be used 
 
 Fortunately for us, there are plenty of sources for curated PmoA & AmoA sequences. These were downloaded from [TIGRFAM](http://tigrfams.jcvi.org/cgi-bin/index.cgi), [EggNOG v5.0](http://eggnog5.embl.de/#/app/home), and [FunGene](http://fungene.cme.msu.edu/).
 For now we'll just use the TIGRFAM seed sequences and EggNOG sequences as these are best curated. Let's call this our seed reference package. There are 72 sequences in these fasta files (confirmed with `grep -c "^>" *faa`).
@@ -72,7 +73,11 @@ If you plan on just using this one reference package then you don't *really* nee
 
 # Test the purity of a reference package
 
-Next we're going to determine whether there were any mis-annotated sequences that were included in our reference package. To do this, we take a well-curated database and attempt to classify sequences in it using `treesapp assign`. The results are then analysed and displayed for the user to evaluate. If there are any unexpected classifications this may indicate the presence of mis-annotated sequences in your reference package or there are popular domains in the reference package's sequences that are causing it to classify false positives. This is wrapped in the module `treesapp purity`. 
+Next we're going to determine whether there were any mis-annotated sequences that were included in our reference package with `treesapp purity`.
+
+To do this, we take a well-curated database and attempt to classify sequences in it using `treesapp assign`. The results are then analysed and displayed for the user to evaluate. If there are any unexpected classifications this may indicate the presence of mis-annotated sequences in your reference package or there are popular domains in the reference package's sequences that are causing it to classify false positives. If you encounter this, you have a few options at your disposal.  
+First, you could manually identify and remove the contamination then rebuild the reference package. Second, you could rebuild the reference package using a profile HMM to filter sequences and only build the reference package from homologous sequences. Third, you could retain all sequences and annotate all clades in the tree with their protein family, gene name, activity, etc. and use `treesapp layer` to sort these out after classifying query sequences with `treesapp assign`. More on this later.
+
 The TIGRFAM database is fairly comprehensive, representing 4488 different groups in version 15, and by using just the seed sequences we can be fairly sure we won't be evaluating our classifications with mis-annotated sequences.
 
 ```bash
@@ -90,24 +95,45 @@ Summarizing assignments for reference package P_AmoA
 Ortholog	Hits	Leaves	Tree-coverage	Description
 --------------------------------------------------------------------------------
 TIGR03080	3	3	7.3	methane monooxygenase/ammonia monooxygenase, subunit A
-
 ```
 
 From this summary it appears that the reference package classified three homologous sequences that were placed at leaf nodes in the tree (i.e. they're closely related) and the sequences were all from the family TIGR03080, also known as 'methane monooxygenase/ammonia monooxygenase, subunit A'. In all, we're probably good to proceed!
 
 # Classify new sequences
 
+At this point you're able to use this reference package to classify sequences in any dataset. For this tutorial though, we're going to classify PmoA and AmoA sequences sourced from FunGene. The sequences are from genomes of isolates and, because of FunGene's quality annotation pipeline, can likely be trusted.
+
 ```bash
 treesapp assign \
 -n 4 -m prot --trim_align \
---refpkg_dir Nitrogen_metabolism/Nitrification/P_AmoA/P_AmoA_seed/final_outputs/ \
---fastx_input Nitrogen_metabolism/Nitrification/P_AmoA/p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
---output Nitrogen_metabolism/Nitrification/P_AmoA/p_amoA_FunGene9.5_isolates_assign/
+--refpkg_dir P_AmoA_seed/final_outputs/ \
+--fastx_input p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
+--output p_amoA_FunGene9.5_isolates_assign/
 ```
 
 # Analyze the classifications
 
+## iTOL
 
+First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL).
+Navigate to https://itol.embl.de/ using a web browser. Open the directory `p_amoA_FunGene9.5_isolates_assign/iTOL_output/P_AmoA/` and upload the file P_AmoA_complete_profile.jplace. This JPlace file contains both the phylogeny and the location of the placements that will be visualized.  
+Next, navigate to the page displaying the phylogeny and click-and-drag the file `P_AmoA_labels.txt` into the iTOL window. This should convert the TreeSAPP identifiers (e.g. 1_P_AmoA) to more useful descriptions with the organism name and accession for each leaf node.  
+Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and the figure should look identical to this:
+
+![FunGene PmoA and AmoA mapped onto the reference phylogenym, viewed using iTOL](https://github.com/hallamlab/TreeSAPP/blob/master/docs/P_AmoA_tutorial_iTOL.png)
+
+The red bubbles represent sequence placements with the size of the bubble indicating the number of placements on a branch.
+There were 74 sequences classified, 34 of which were placed on the clade representing members of the _Gammaproteobacteria_ order _Methylococcales_. Another 15 sequences were placed on the clade of _Nitrosospira_ and _Nitrosomonas_, both of which are _Betaproteobacteria_.
+
+## Classification table
+
+Here are the first few lines from `p_amoA_FunGene9.5_isolates_assign/final_outputs/marker_contig_map.tsv`:
+```
+Sample	Query	Marker	Length	Taxonomy	Confident_Taxonomy	Abundance	iNode	LWR	EvoDist	Distances
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69919  coded_by=<1..>626,organism=Nitrosospira sp. GS832,definition=ammonia monooxygenase subunit A	P_AmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	1.0	2	1.0	0.006	0.0,0.006,0.0
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69922  coded_by=<1..>626,organism=Nitrosospira sp. NIJS16,definition=ammonia monooxygenase subunit A	P_AmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	1.0	3	1.0	0.03	0.012,0.018,0.0
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	P_AmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	1.0	5	0.3498758655	0.044	0.006,0.006,0.032
+```
 
 
 # Update the reference package with new sequences
@@ -117,10 +143,10 @@ treesapp assign \
 ```bash
 treesapp update \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot \
---fastx_input Nitrogen_metabolism/Nitrification/P_AmoA/PmoA_AmoA_seed.faa \
---output Nitrogen_metabolism/Nitrification/P_AmoA/P_AmoA_FunGene_update/ \
---skip_assign --treesapp_output Nitrogen_metabolism/Nitrification/P_AmoA/p_amoA_FunGene9.5_isolates_assign/ \
---refpkg_path Nitrogen_metabolism/Nitrification/P_AmoA/P_AmoA_seed/final_outputs/P_AmoA_build.pkl
+--fastx_input PmoA_AmoA_seed.faa \
+--output P_AmoA_FunGene_update/ \
+--skip_assign --treesapp_output p_amoA_FunGene9.5_isolates_assign/ \
+--refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl
 ```
 
 
