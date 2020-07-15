@@ -103,6 +103,10 @@ From this summary it appears that the reference package classified three homolog
 
 At this point you're able to use this reference package to classify sequences in any dataset. For this tutorial though, we're going to classify PmoA and AmoA sequences sourced from FunGene. The sequences are from genomes of isolates and, because of FunGene's quality annotation pipeline, can likely be trusted.
 
+The command `treesapp assign` is perhaps the most popular command and is described in detail [elsewhere](https://github.com/hallamlab/TreeSAPP/wiki/Classifying-sequences-with-treesapp-assign).  
+For this command, we will use BMGE to trim the multiple sequence alignments prior to phylogenetic placement with the `--trim_align` flag.
+To use the PmoA and AmoA reference package we've built instead of any other reference packages that come with TreeSAPP we can use the argument `--refpkg_dir` with the path to a directory containing reference packages we want to use.
+
 ```bash
 treesapp assign \
 -n 4 -m prot --trim_align \
@@ -110,6 +114,8 @@ treesapp assign \
 --fastx_input p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
 --output p_amoA_FunGene9.5_isolates_assign/
 ```
+
+The command should take a few seconds to run and if you see a 'TreeSAPP has finished successfully.' then you're good to move on.
 
 # Analyze the classifications
 
@@ -127,6 +133,9 @@ There were 74 sequences classified, 34 of which were placed on the clade represe
 
 ## Classification table
 
+The classification table contains detailed information corresponding to each classified query sequence.
+It is a tab-delimited table that can be read by a variety of tools. I tend to do all of my downstream analyses in R and in this case it is trivial to import and begin visualizing different components of the classifications, and it would be similarly easy to use Python with its rich suite of data visualization libraries too.
+
 Here are the first few lines from `p_amoA_FunGene9.5_isolates_assign/final_outputs/marker_contig_map.tsv`:
 ```
 Sample	Query	Marker	Length	Taxonomy	Confident_Taxonomy	Abundance	iNode	LWR	EvoDist	Distances
@@ -135,10 +144,27 @@ p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69922  coded_by=<1..>626,organism
 p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	P_AmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	1.0	5	0.3498758655	0.044	0.006,0.006,0.032
 ```
 
+Here are the fields and a brief description of each:
+* **Sample** is the prefix of the FASTA file storing query sequences, except when the `--fpkm` flag is used in which case the name is taken from the FASTQ file(s). This ensures the rows are unique in case multiple classification tables are concatenated. Note: the intervening headers would need to be removed, potentially with `grep -v "^Sample`.
+* **Query** is the name of the classified query sequence (e.g. contig or ORF name).
+* **Marker**: Name of the reference package (i.e. gene or protein name) the query sequence was classified as. If you are unfamiliar with this name, `treesapp info -v` or `treesapp package view description` with the path to the reference package can give you a brief description.
+* **Length**: Length of the query sequence that was aligned to the reference profile HMM and subsequently used for phylogenetic placement. This could be, and usually is, a subsequence of the full-length ORF or protein sequence.
+* **Taxonomy**: Taxonomic label assigned to the query sequence based on LCA alone. Should only be used for development and testing purposes.
+* **Confident_Taxonomy**: Final taxonomic label assigned to the query sequence.
+* **Abundance**: The abundance of the query sequence in the dataset. If `--fpkm` was not used it is set to 1, otherwise it is a fragments per kilobase per million mappable reads (FPKM) value.
+* **iNode**: The internal node number representing where on the reference phylogeny the query sequence was placed.
+* **LWR**: Likelihood weight ratio assigned to the query by RAxML-EPA.
+* **EvoDist**: Sum of all phylogenetic distances calculated by RAxML-EPA as well as the average node-to-tip distances.
+* **Distances**: A comma-separated list of the distances that summed to equal `EvoDist`
 
 # Update the reference package with new sequences
 
+The P_AmoA_seed reference package was pretty small with just 41 sequences (information was retrieved using `treesapp package view num_seqs -r P_AmoA_seed/final_outputs/P_AmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
 
+You have already seen many of these flags and arguments before and they're used again here just to remind TreeSAPP that we want results fast. A couple of new ones are used though.  
+`treesapp update` relies on the outputs produced by `treesapp assign`, it won't take just any old FASTA file. So we'll guide it to the relevant output directory with `--treesapp_output p_amoA_FunGene9.5_isolates_assign/`. From there it will figure out what sequences were classified and what their assigned lineages were.  
+By default TreeSAPP will use the lineage that was assigned to each classified query sequence from the `treesapp assign` outputs. Since these sequences are from FunGene (and originally GenBank) they have NCBI accessions, meaning we can use that information to download their true taxonomic lineages. To activate that we use the `--skip_assign` flag.  
+Lastly, we must give it the path to the reference package to update with `--refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl`.
 
 ```bash
 treesapp update \
@@ -149,6 +175,7 @@ treesapp update \
 --refpkg_path P_AmoA_seed/final_outputs/P_AmoA_build.pkl
 ```
 
+Alright, it looks like 45 new sequences were introduced to the reference package, bringing the total to 86 sequences and more than doubling it's previous size! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
 
 # References
 
