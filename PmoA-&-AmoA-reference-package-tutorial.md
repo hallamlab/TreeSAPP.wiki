@@ -123,7 +123,7 @@ Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and
 ![FunGene PmoA and AmoA mapped onto the reference phylogenym, viewed using iTOL](https://github.com/hallamlab/TreeSAPP/blob/master/docs/P_AmoA_tutorial_iTOL.png)
 
 The red bubbles represent sequence placements with the size of the bubble indicating the number of placements on a branch.
-There were 74 sequences classified, 34 of which were placed on the clade representing members of the _Gammaproteobacteria_ order _Methylococcales_. Another 15 sequences were placed on the clade of _Nitrosospira_ and _Nitrosomonas_, both of which are _Betaproteobacteria_.
+There were 74 sequences classified, 34 of which were placed on the clade representing members of the _Gammaproteobacteria_ order _Methylococcales_. Another 15 sequences were placed on the clade of _Betaproteobacteria_, represented by the genera _Nitrosospira_ and _Nitrosomonas_.
 
 ## Classification table
 
