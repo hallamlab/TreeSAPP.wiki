@@ -1,3 +1,20 @@
+# Table of Contents
+
+- [Introduction](#Introduction)
+- [Prerequisites](#Prerequisites)
+- [Create a reference package](#create-a-reference-package)
+- [Test the purity of a reference package](#test-the-purity-of-a-reference-package)
+- [Classify new sequences](#classify-new-sequences)
+- [Analyze the classifications](#analyze-the-classifications)
+  * [iTOL](#iTOL)
+  * [Classification table](#classification-table)
+- [Update the reference package with new sequences](#update-the-reference-package-with-new-sequences)
+- [Annotate clades](#annotate-clades)
+  * [Manual annotation in iTOL](#manual-annotation-in-iTOL)
+  * [Reclassify and layer annotations onto classification table](#reclassify-and-layer-annotations-onto-classification-table)
+- [References](#references)
+
+
 # Introduction
 
 In this tutorial we will cover most of the available modules in TreeSAPP: `create`, `package`, `purity`, `evaluate`, `assign`, and `update`.
@@ -176,6 +193,14 @@ treesapp update \
 ```
 
 Alright, it looks like 45 new sequences were introduced to the reference package, bringing the total to 86 sequences and more than doubling it's previous size! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
+
+# Annotate clades
+
+Protein families vary in their evolutionary complexity; many, especially genes involved in scavenging and metabolising nutrients, have often been involved in some gene duplication and/or lateral gene transfer event while others have remained sessile within their host. Moreover, even highly related enzymes in a phylogeny do vary in their activities and it is often valuable to annotate such features.
+
+## Manual annotation in iTOL
+
+## Reclassify and layer annotations onto classification table
 
 # References
 
