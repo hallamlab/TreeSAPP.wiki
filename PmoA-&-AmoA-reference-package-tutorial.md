@@ -12,14 +12,15 @@
 - [Annotate clades](#annotate-clades)
   * [Manual annotation in iTOL](#manual-annotation-in-iTOL)
   * [Reclassify and layer annotations onto classification table](#reclassify-and-layer-annotations-onto-classification-table)
+- [Final words](#final-words)
 - [References](#references)
 
 
 # Introduction
 
-In this tutorial we will cover most of the available modules in TreeSAPP: `create`, `package`, `purity`, `evaluate`, `assign`, and `update`.
+In this tutorial we will cover most of the available modules in TreeSAPP: `create`, `package`, `purity`, `assign`, `update`, and `layer`.
 
-The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
+The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases<sup>[1](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
 
 # Prerequisites
 
@@ -61,10 +62,10 @@ To speed things along we'll be using FastTree to infer the phylogeny and will sk
 To remove potential redundant sequences, we'll cluster the candidate reference sequences at 97% similarity using the argument `--similarity/-p`. When clustering the candidate sequences TreeSAPP would normally ask which sequence to use for the representative of the cluster. This can be handy in cases when some sequences are better annotated and/or are especially important. To speed things up even more the flag `--headless` will prevent these requests. This command will take ~2 minutes to complete.
 
 ```bash
-cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa >PmoA_AmoA_seed.faa  # Create the input FASTA file
+cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa >XmoA_seed.faa  # Create the input FASTA file
 treesapp create \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot -p 0.97 \
---fastx_input PmoA_AmoA_seed.faa \
+--fastx_input XmoA_seed.faa \
 -c XmoA \
 --output XmoA_seed
 ```
@@ -138,7 +139,7 @@ The command should take a few seconds to run and if you see a 'TreeSAPP has fini
 
 ## iTOL
 
-First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL).
+First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL)<sup>[2](#references)</sup>.
 Navigate to https://itol.embl.de/ using a web browser. Open the directory `p_amoA_FunGene9.5_isolates_assign/iTOL_output/XmoA/` and upload the file XmoA_complete_profile.jplace. This JPlace file contains both the phylogeny and the location of the placements that will be visualized.  
 Next, navigate to the page displaying the phylogeny and click-and-drag the file `XmoA_labels.txt` into the iTOL window. This should convert the TreeSAPP identifiers (e.g. 1_XmoA) to more useful descriptions with the organism name and accession for each leaf node.  
 Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and the figure should look identical to this:
@@ -186,7 +187,7 @@ Lastly, we must give it the path to the reference package to update with `--refp
 ```bash
 treesapp update \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot \
---fastx_input PmoA_AmoA_seed.faa \
+--fastx_input XmoA_seed.faa \
 --output XmoA_FunGene_update/ \
 --skip_assign --treesapp_output p_amoA_FunGene9.5_isolates_assign/ \
 --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
@@ -198,16 +199,25 @@ Alright, it looks like 45 new sequences were introduced to the reference package
 
 Protein families vary in their evolutionary complexity; many, especially genes involved in scavenging and metabolising nutrients, have often been involved in some gene duplication and/or lateral gene transfer event while others have remained sessile within their host. Moreover, even highly related enzymes in a phylogeny do vary in their activities and it is often valuable to annotate such features.
 
+This section is also described in this [short tutorial](https://github.com/hallamlab/TreeSAPP/wiki/Layering-annotations-onto-classifications).
+
 ## Manual annotation in iTOL
 
 The first step towards annotating functional features for individual reference packages is making a mapping file between tree nodes and functional information. This can be accomplished using iTOL's interface.
 
-For this you will need two web browser windows open - one for the phylogeny with TreeSAPP IDs and the other for the phylogeny with taxonomy and accession IDs for each leaf node, made by dragging `XmoA_labels.txt` into the iTOL window. If you are familiar with the topology of the phylogeny and/or the sequences in the phylogeny you can begin colouring the clades.
+For this you will need two web browser windows open: one for the phylogeny with TreeSAPP IDs, and the other for the phylogeny with taxonomy and accession IDs for each leaf node (made by dragging `XmoA_labels.txt` into the iTOL window like before). If you are familiar with the phylogeny's topology and/or the sequences in the reference package you can begin colouring the clades.
 
-To colour the clades begin by clicking on a node and under the "Editing" section of the toolbar, hover over "Color" and select "New color range". Fill in the colour range label, select a colour to represent the clade and click "Create new color range". Repeat for all clades to be annotated then save all changes.  
-When all of the clades have been annotated you can then export the coloured ranges file. Navigate to the "Export" page of the "Controls" toolbar in the top right corner of the viewer. Change the format to "Colors and styles annotation" then click "Export" and download the file to the tutorial directory, changing the default name to "XmoA_Function_colors.txt". 
+If you are not familiar with the evolution of a protein family it may be helpful to find reference sequences for the activity, function, or other feature you're interested in and place them on the tree with `treesapp assign`. Then, guided by these sequences, it should be easier to colour the clades. As an example, let's place some sequences of ammonia-oxidizing Bacteria (AOB) on the phylogeny.
+
+
+
+To colour the clades begin by clicking on a node and under the "Editing" section of the node popup menu, hover over "Color" and select "New color range". Fill in the colour range label, select a colour to represent the clade and click "Create new color range". Repeat for all clades to be annotated then save all changes.  
+When all of the clades have been annotated you can then export the coloured ranges file. Navigate to the "Export" page of the "Controls" toolbar in the top right corner of the viewer. Change the format to "Colors and styles annotation" then click "Export" and download the file to the tutorial directory, changing the default name to "XmoA_Function_colors.txt".  
+More information is available on iTOL's [help pages](https://itol.embl.de/help.cgi#ranges).
 
 ## Reclassify and layer annotations onto classification table
+
+With the clade colours file in the tutorial directory, it is now simple to assign each of the classified query sequences to its respective functional guild with `treesapp layer`.
 
 ```bash
 treesapp layer \
@@ -216,5 +226,20 @@ treesapp layer \
 --treesapp_output p_amoA_FunGene9.5_isolates_update2_assign/
 ```
 
+The output of this command is `p_amoA_FunGene9.5_isolates_update2_assign/final_outputs/extra_annotated_marker_contig_map.tsv`. It is identical to the original marker_contig_map.tsv file, but contains an extra column for the functional annotations:
+
+```
+
+```
+
+# Final words
+
+- There is an important clade missing from the XmoA reference package: The ammonia-oxidizing Archaea (AOA)<sup>[3](#references)</sup>.  
+These are present in the FunGene sequences but were not classified by the initial `treesapp assign` command because they are too different from the reference sequences in the seed. Repeating `treesapp assign` and `treesapp update` with the updated reference package would include them.
+- If you plan on creating new reference packages please consider contributing to our [reference package repository](https://github.com/hallamlab/RefPkgs).
+
 # References
 
+1. Khadka, R., Clothier, L., Wang, L., Lim, C. K., Klotz, M. G., & Dunfield, P. F. (2018). Evolutionary History of Copper Membrane Monooxygenases. Frontiers in Microbiology, 9(October), 1–13. https://doi.org/10.3389/fmicb.2018.02493
+2. Letunic, I., & Bork, P. (2019). Interactive Tree Of Life (iTOL) v4: recent updates and new developments. Nucleic Acids Research, 47(W1), W256–W259. https://doi.org/10.1093/nar/gkz239
+3. Alves, R. J. E., Minh, B. Q., Urich, T., von Haeseler, A., & Schleper, C. (2018). Unifying the global phylogeny and environmental distribution of ammonia-oxidising archaea based on amoA genes. Nature Communications, 9(1), 1517. https://doi.org/10.1038/s41467-018-03861-1
