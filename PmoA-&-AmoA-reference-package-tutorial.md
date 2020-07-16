@@ -18,9 +18,10 @@
 
 # Introduction
 
-In this tutorial we will cover most of the available modules in TreeSAPP: `create`, `package`, `purity`, `assign`, `update`, and `layer`.
+In this tutorial we will cover most of the available modules in TreeSAPP<sup>[1](#references)</sup>:
+ `create`, `package`, `purity`, `assign`, `update`, and `layer`.
 
-The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases<sup>[1](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
+The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases<sup>[2](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
 
 # Prerequisites
 
@@ -33,10 +34,11 @@ To get started, create a directory to work in and move into it.
 mkdir ts_tutorial; cd ts_tutorial/
 ```
 
-Then copy the singularity container to this directory and check its version.
+Pull the singularity file (if you haven't already) then copy it to this directory and check its version.
 
 ```bash
-cp /path/to/treesapp.sif ./
+singularity pull --arch amd64 library://cmorganl/default/treesapp:dev-0.8.7
+mv treesapp_dev-0.8.7.sif treesapp.sif
 singularity exec treesapp.sif treesapp info
 ```
 
@@ -155,7 +157,7 @@ The command should take a few seconds to run and if you see a 'TreeSAPP has fini
 
 ## iTOL
 
-First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL)<sup>[2](#references)</sup>.
+First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL)<sup>[3](#references)</sup>.
 Navigate to https://itol.embl.de/ using a web browser. Open the directory `p_amoA_FunGene9.5_isolates_assign/iTOL_output/XmoA/` and upload the file XmoA_complete_profile.jplace. This JPlace file contains both the phylogeny and the location of the placements that will be visualized.  
 Next, navigate to the page displaying the phylogeny and click-and-drag the file `XmoA_labels.txt` into the iTOL window. This should convert the TreeSAPP identifiers (e.g. 1_XmoA) to more useful descriptions with the organism name and accession for each leaf node.  
 Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and the figure should look identical to this:
@@ -276,12 +278,13 @@ p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism
 
 # Final words
 
-- There is an important clade missing from the XmoA reference package: The ammonia-oxidizing Archaea (AOA)<sup>[3](#references)</sup>.  
+- There is an important clade missing from the XmoA reference package: The ammonia-oxidizing Archaea (AOA)<sup>[4](#references)</sup>.  
 These are present in the FunGene sequences but were not classified by the initial `treesapp assign` command because they are too different from the reference sequences in the seed. Repeating `treesapp assign` and `treesapp update` with the updated reference package would include them.
 - If you plan on creating new reference packages please consider contributing to our [reference package repository](https://github.com/hallamlab/RefPkgs).
 
 # References
 
-1. Khadka, R., Clothier, L., Wang, L., Lim, C. K., Klotz, M. G., & Dunfield, P. F. (2018). Evolutionary History of Copper Membrane Monooxygenases. Frontiers in Microbiology, 9(October), 1–13. https://doi.org/10.3389/fmicb.2018.02493
-2. Letunic, I., & Bork, P. (2019). Interactive Tree Of Life (iTOL) v4: recent updates and new developments. Nucleic Acids Research, 47(W1), W256–W259. https://doi.org/10.1093/nar/gkz239
-3. Alves, R. J. E., Minh, B. Q., Urich, T., von Haeseler, A., & Schleper, C. (2018). Unifying the global phylogeny and environmental distribution of ammonia-oxidising archaea based on amoA genes. Nature Communications, 9(1), 1517. https://doi.org/10.1038/s41467-018-03861-1
+1. Morgan-Lang, C., McLaughlin, R., Armstrong, Z., Zhang, G., Chan, K., & Hallam, S. J. (2020). TreeSAPP: The Tree-based Sensitive and Accurate Phylogenetic Profiler. Bioinformatics, 1–8. https://doi.org/10.1093/bioinformatics/btaa588
+2. Khadka, R., Clothier, L., Wang, L., Lim, C. K., Klotz, M. G., & Dunfield, P. F. (2018). Evolutionary History of Copper Membrane Monooxygenases. Frontiers in Microbiology, 9(October), 1–13. https://doi.org/10.3389/fmicb.2018.02493
+3. Letunic, I., & Bork, P. (2019). Interactive Tree Of Life (iTOL) v4: recent updates and new developments. Nucleic Acids Research, 47(W1), W256–W259. https://doi.org/10.1093/nar/gkz239
+4. Alves, R. J. E., Minh, B. Q., Urich, T., von Haeseler, A., & Schleper, C. (2018). Unifying the global phylogeny and environmental distribution of ammonia-oxidising archaea based on amoA genes. Nature Communications, 9(1), 1517. https://doi.org/10.1038/s41467-018-03861-1
