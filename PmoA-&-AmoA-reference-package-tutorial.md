@@ -26,19 +26,22 @@ The protein family we'll be focusing on is that of the copper-containing membran
 
 The tutorial relies on a `singularity` container with a specific version of TreeSAPP installed (0.8.6). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the latest Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
 
-Running the tutorial will require approximately 100Mb of disk space.
+Running the tutorial will require approximately 1 Gb of disk space.
 
 To get started, create a directory to work in and move into it.
 ```bash
 mkdir ts_tutorial; cd ts_tutorial/
 ```
 
-Next, download the fasta files we'll be using to create and update our PmoA and AmoA reference package.
+Next, download the fasta files we'll be using to create and update our XmoA reference package.
 
 ```bash
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/P_AmoA/TIGR03080.faa
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/P_AmoA/ENOG5028JPK_EggNOGv5.faa
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/P_AmoA/p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/TIGR03080.faa
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/ENOG5028JPK_EggNOGv5.faa
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/uniprot-AmoA.fasta
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/uniprot-EmoA.fasta
+wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/uniprot-PxmA.fasta
 ```
 
 There are some additional files that we'll use to evaluate the quality of the final reference package as well.
@@ -88,6 +91,12 @@ treesapp package edit refpkg_code N0102 --overwrite --refpkg_path XmoA_seed/fina
 ```
 
 If you plan on just using this one reference package then you don't *really* need to worry about changing it.
+
+We can also modify the reference package's description while we're here.
+
+```bash
+treesapp package edit description "Alpha subunits of copper membrane monooxygenase enzymes" --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
+```
 
 # Test the purity of a reference package
 
@@ -209,7 +218,15 @@ For this you will need two web browser windows open: one for the phylogeny with 
 
 If you are not familiar with the evolution of a protein family it may be helpful to find reference sequences for the activity, function, or other feature you're interested in and place them on the tree with `treesapp assign`. Then, guided by these sequences, it should be easier to colour the clades. As an example, let's place some sequences of ammonia-oxidizing Bacteria (AOB) on the phylogeny.
 
+```bash
+treesapp assign \
+-n 4 -m prot --trim_align \
+--refpkg_dir XmoA_FunGene_update/final_outputs/ \
+--fastx_input uniprot-AmoA.fasta \
+--output AmoA_assign/
+```
 
+You can visualize these placements in iTOL as we have done before.
 
 To colour the clades begin by clicking on a node and under the "Editing" section of the node popup menu, hover over "Color" and select "New color range". Fill in the colour range label, select a colour to represent the clade and click "Create new color range". Repeat for all clades to be annotated then save all changes.  
 When all of the clades have been annotated you can then export the coloured ranges file. Navigate to the "Export" page of the "Controls" toolbar in the top right corner of the viewer. Change the format to "Colors and styles annotation" then click "Export" and download the file to the tutorial directory, changing the default name to "XmoA_Function_colors.txt".  
