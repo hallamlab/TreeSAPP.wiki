@@ -24,13 +24,20 @@ The protein family we'll be focusing on is that of the copper-containing membran
 
 # Prerequisites
 
-The tutorial relies on a `singularity` container with a specific version of TreeSAPP installed (0.8.6). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the latest Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
+The tutorial relies on a `singularity` container with a specific version of TreeSAPP installed (0.8.7). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the latest Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
 
 Running the tutorial will require approximately 1 Gb of disk space.
 
 To get started, create a directory to work in and move into it.
 ```bash
 mkdir ts_tutorial; cd ts_tutorial/
+```
+
+Then copy the singularity container to this directory and check its version.
+
+```bash
+cp /path/to/treesapp.sif ./
+singularity exec treesapp.sif treesapp info
 ```
 
 Next, download the fasta files we'll be using to create and update our XmoA reference package.
@@ -56,7 +63,7 @@ wget https://raw.githubusercontent.com/hallamlab/TreeSAPP/master/dev_utils/TIGRF
 
 This section will rely on the submodule `treesapp create` which has been explained in greater detail [here](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP).
 
-When building reference packages, it is always best to start with sequences that you can trust. Although at times you may have to settle for sequences that were automatically annotated based on sequence homology inferred by pairwise alignment, if you can source manually curated sequences -- such as those hosted by SwissProt -- always use those. They can be used 
+When building reference packages, it is always best to start with sequences that you can trust. Although at times you may have to settle for sequences that were automatically annotated based on sequence homology inferred by pairwise alignment, if you can source manually curated sequences -- such as those hosted by SwissProt -- always use those.
 
 Fortunately for us, there are plenty of sources for curated PmoA & AmoA sequences. These were downloaded from [TIGRFAM](http://tigrfams.jcvi.org/cgi-bin/index.cgi), [EggNOG v5.0](http://eggnog5.embl.de/#/app/home), and [FunGene](http://fungene.cme.msu.edu/).
 For now we'll just use the TIGRFAM seed sequences and EggNOG sequences as these are best curated. Let's call this our seed reference package. There are 72 sequences in these fasta files (confirmed with `grep -c "^>" *faa`).
@@ -66,7 +73,7 @@ To remove potential redundant sequences, we'll cluster the candidate reference s
 
 ```bash
 cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa >XmoA_seed.faa  # Create the input FASTA file
-treesapp create \
+singularity exec treesapp.sif treesapp create \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot -p 0.97 \
 --fastx_input XmoA_seed.faa \
 -c XmoA \
@@ -87,7 +94,7 @@ To integrate this package for use in TreeSAPP the following steps must be perfor
 This code must be unique across all the reference packages you're using and follow the same format: first character is alphabetical, followed by four numbers. It's assigned the temporary string 'Z1111' but should be changed if you're using multiple reference packages. Let's change it to 'N0102' with:
 
 ```bash
-treesapp package edit refpkg_code N0102 --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
+singularity exec treesapp.sif treesapp package edit refpkg_code N0102 --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
 If you plan on just using this one reference package then you don't *really* need to worry about changing it.
@@ -95,7 +102,7 @@ If you plan on just using this one reference package then you don't *really* nee
 We can also modify the reference package's description while we're here.
 
 ```bash
-treesapp package edit description "Alpha subunits of copper membrane monooxygenase enzymes" --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
+singularity exec treesapp.sif treesapp package edit description "Alpha subunits of copper membrane monooxygenase enzymes" --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
 # Test the purity of a reference package
@@ -108,7 +115,7 @@ First, you could manually identify and remove the contamination then rebuild the
 The TIGRFAM database is fairly comprehensive, representing 4488 different groups in version 15, and by using just the seed sequences we can be fairly sure we won't be evaluating our classifications with mis-annotated sequences.
 
 ```bash
-treesapp purity \
+singularity exec treesapp.sif treesapp purity \
 --trim_align -m prot -n 4 \
 -r XmoA_seed/final_outputs/XmoA_build.pkl \
 --extra_info TIGRFAM_info.tsv \
@@ -135,7 +142,7 @@ For this command, we will use BMGE to trim the multiple sequence alignments prio
 To use the PmoA and AmoA reference package we've built instead of any other reference packages that come with TreeSAPP we can use the argument `--refpkg_dir` with the path to a directory containing reference packages we want to use.
 
 ```bash
-treesapp assign \
+singularity exec treesapp.sif treesapp assign \
 -n 4 -m prot --trim_align \
 --refpkg_dir XmoA_seed/final_outputs/ \
 --fastx_input p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
@@ -172,7 +179,7 @@ p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism
 ```
 
 Here are the fields and a brief description of each:
-* **Sample** is the prefix of the FASTA file storing query sequences, except when the `--fpkm` flag is used in which case the name is taken from the FASTQ file(s). This ensures the rows are unique in case multiple classification tables are concatenated. Note: the intervening headers would need to be removed, potentially with `grep -v "^Sample`.
+* **Sample** is the prefix of the FASTA file storing query sequences, except when the `--fpkm` flag is used in which case the name is taken from the FASTQ file(s). This ensures the rows are unique in case multiple classification tables are concatenated. Note: the intervening headers would need to be removed, potentially with `grep -v "^Sample"`.
 * **Query** is the name of the classified query sequence (e.g. contig or ORF name).
 * **Marker**: Name of the reference package (i.e. gene or protein name) the query sequence was classified as. If you are unfamiliar with this name, `treesapp info -v` or `treesapp package view description` with the path to the reference package can give you a brief description.
 * **Length**: Length of the query sequence that was aligned to the reference profile HMM and subsequently used for phylogenetic placement. This could be, and usually is, a subsequence of the full-length ORF or protein sequence.
@@ -194,7 +201,7 @@ By default TreeSAPP will use the lineage that was assigned to each classified qu
 Lastly, we must give it the path to the reference package to update with `--refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl`.
 
 ```bash
-treesapp update \
+singularity exec treesapp.sif treesapp update \
 --fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot \
 --fastx_input XmoA_seed.faa \
 --output XmoA_FunGene_update/ \
@@ -219,7 +226,7 @@ For this you will need two web browser windows open: one for the phylogeny with 
 If you are not familiar with the evolution of a protein family it may be helpful to find reference sequences for the activity, function, or other feature you're interested in and place them on the tree with `treesapp assign`. Then, guided by these sequences, it should be easier to colour the clades. As an example, let's place some sequences of ammonia-oxidizing Bacteria (AOB) on the phylogeny.
 
 ```bash
-treesapp assign \
+singularity exec treesapp.sif treesapp assign \
 -n 4 -m prot --trim_align \
 --refpkg_dir XmoA_FunGene_update/final_outputs/ \
 --fastx_input uniprot-AmoA.fasta \
@@ -241,7 +248,7 @@ Perhaps when you're done annotating enough clades your phylogeny will look somet
 First, let's reclassify the isolate sequences from FunGene.
 
 ```bash
-treesapp assign \
+singularity exec treesapp.sif treesapp assign \
 -n 4 -m prot --trim_align \
 --refpkg_dir XmoA_FunGene_update/final_outputs/ \
 --fastx_input p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
@@ -251,7 +258,7 @@ treesapp assign \
 With the clade colours file in the tutorial directory, it is now simple to assign each of the classified query sequences to its respective functional guild with `treesapp layer`.
 
 ```bash
-treesapp layer \
+singularity exec treesapp.sif treesapp layer \
 --colours_style XmoA_function.txt \
 --refpkg_dir XmoA_FunGene_update/final_outputs/ \
 --treesapp_output p_amoA_FunGene9.5_isolates_update_assign/
