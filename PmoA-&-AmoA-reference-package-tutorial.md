@@ -232,21 +232,39 @@ To colour the clades begin by clicking on a node and under the "Editing" section
 When all of the clades have been annotated you can then export the coloured ranges file. Navigate to the "Export" page of the "Controls" toolbar in the top right corner of the viewer. Change the format to "Colors and styles annotation" then click "Export" and download the file to the tutorial directory, changing the default name to "XmoA_Function_colors.txt".  
 More information is available on iTOL's [help pages](https://itol.embl.de/help.cgi#ranges).
 
+Perhaps when you're done annotating enough clades your phylogeny will look something like this:
+
+![](https://github.com/hallamlab/TreeSAPP/blob/ng-update/docs/XmoA_tutorial_iTOL_colours.png)
+
 ## Reclassify and layer annotations onto classification table
+
+First, let's reclassify the isolate sequences from FunGene.
+
+```bash
+treesapp assign \
+-n 4 -m prot --trim_align \
+--refpkg_dir XmoA_FunGene_update/final_outputs/ \
+--fastx_input p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa \
+--output p_amoA_FunGene9.5_isolates_update_assign/
+```
 
 With the clade colours file in the tutorial directory, it is now simple to assign each of the classified query sequences to its respective functional guild with `treesapp layer`.
 
 ```bash
 treesapp layer \
---colours_style XmoA_Function_colors.txt \
+--colours_style XmoA_function.txt \
 --refpkg_dir XmoA_FunGene_update/final_outputs/ \
---treesapp_output p_amoA_FunGene9.5_isolates_update2_assign/
+--treesapp_output p_amoA_FunGene9.5_isolates_update_assign/
 ```
 
-The output of this command is `p_amoA_FunGene9.5_isolates_update2_assign/final_outputs/extra_annotated_marker_contig_map.tsv`. It is identical to the original marker_contig_map.tsv file, but contains an extra column for the functional annotations:
+The output of this command is `p_amoA_FunGene9.5_isolates_update_assign/final_outputs/extra_annotated_marker_contig_map.tsv`. It is identical to the original marker_contig_map.tsv file, but contains an extra column for the functional annotations:
 
 ```
-
+Sample	Query	Marker	Length	Taxonomy	Confident_Taxonomy	Abundance	iNode	LWR	EvoDist	Distances	function
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	BAH22830  coded_by=1142..1954,organism=Methylococcaceae bacterium ET-SHO,definition=methane monooxygenase protein A1	XmoA	241	r__Root; d__Bacteria; p__Proteobacteria; c__Gammaproteobacteria; o__Methylococcales; f__Methylococcaceae	r__Root; d__Bacteria; p__Proteobacteria; c__Gammaproteobacteria; o__Methylococcales; f__Methylococcaceae	1.0	25	1.00.0	0.0,0.0,0.0	EmoA
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	AAB53437  coded_by=1289..2113,organism=Nitrosospira sp. NpAV,definition=ammonia monooxygenase 3 subunit A	XmoA	242	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira lacus	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira lacus	1.0	33	1.0	0.01	0.01,0.0,0.0	PxmA
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	AAB38709  coded_by=36..860,organism=Nitrosospira briensis,definition=ammonia-monooxygenase subunit A	XmoA	242	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	1.0	34	1.0	0.01	0.002,0.008,0.0	PxmA
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	XmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira sp. Wyke8	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira sp. Wyke8	1.0	44	0.977263625	0.0	0.0,0.0,0.0	PxmA
 ```
 
 # Final words
