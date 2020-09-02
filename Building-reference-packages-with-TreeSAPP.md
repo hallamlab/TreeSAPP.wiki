@@ -2,6 +2,8 @@ This tutorial is meant for users who would like to analyze a gene family lacking
  This tutorial is also useful to people who find a refpkg is
  completely useless to them and would rather start over than use `treesapp update`.
 
+**Supported version(s)==0.6.8**
+
 ## Ingredients
 
 The subcommand we will need to use for this tutorial is `treesapp create`.
