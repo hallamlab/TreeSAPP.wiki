@@ -1,22 +1,30 @@
+# Overview
+
 This documentation covers the subcommand `treesapp purity`, used for determining the orthologous groups, genes, acivities etc.
  present in a reference package (RefPkg) by assigning sequences from a specially-formatted FASTA file.
 
 This is an important step when annotating genomes and metagenomes using a gene-centric approach where the breadth of
 reference sequences just isn't as comprehensive as public biological sequence repositories such as RefSeq.
-When using a single RefPkg, the major hazard is annotating marginally homologous sequences
- because the more similar sequences are absent from the reference set.
-This problem may be mitigated by using multiple RefPkgs that cover this sequence space or using a RefPkg that includes all homologs.
-An example of the latter approach is the RefPkg DsrAB where we include both the oxidative and reductive forms of DsrA and DsrB
- (paralogs themselves) as well as a clade each of AsrC, nitrite and sulphite reductases and other COG2221-related.
+When using a single RefPkg, a major hazard is classifying spurious homologs because the truly homolgous sequences are absent from the reference set.
+This problem may be mitigated by either using multiple RefPkgs that cover this sequence space or using a RefPkg that includes all homologs, even if this leads to including a broad functional repetoire in a RefPkg.
+An example of the latter approach is the RefPkg DsrAB where both the oxidative and reductive forms of DsrA and DsrB
+ (paralogs themselves) are included as well as a clade each of AsrC, nitrite and sulphite reductases and other COG2221-related sequences.
 
-Moreover, `treesapp purity` is a further validation step in cases where the repositories
- used to gather your candidate reference sequences were questionably curated.
-This method can report homologs that you may not have been aware of and highlights instances where
- the HMM used is not as specific as we'd like*. 
+Moreover, `treesapp purity` is a further validation step in cases where the repositories used to gather your candidate reference sequences were questionably curated.
+This method can report homologs that you may not have been aware of and highlights instances where the HMM used is not as specific as we'd like*. 
 
-## Ingredients
+**Supported versions >=0.8.9**
 
-As mentioned, a specially-formatted FASTA file is required to perform the most basic purity-analysis.
+***
+
+# Ingredients
+
+To facilitate the task of assessing a RefPkg's purity, two special files are required:
+
+1. Annotated FASTA file indicating the ortholog each sequence belongs to
+2. A table (optional) that provides a description for each orthologous group
+
+The specially-formatted FASTA file is required to perform the most basic purity-analysis.
 In this FASTA, the functional information for each group must be the prefix of every header
  and the unique sequence identifiers can follow.
 Here is an example snippet where sequences belong to the families TIGR00001, TIGR00014 and TIGR04570:
@@ -45,7 +53,7 @@ This analysis is only as good as the inputs, so if the reference sequences' acti
 is no point in using them.
 This is why we are only using the seed sequences where these sequence annotations are definitely correct. 
 
-## Usage
+# Usage
 
 Use `treesapp purity -h` to print the usage and command-line arguments available to you. 
 
@@ -55,15 +63,15 @@ Since we have provided the characterized sequences and information table in `Tre
 The following command is ran from the TreeSAPP directory after cloning from GitHub and installing. 
 
 ```bash
-treesapp purity -i dev_utils/TIGRFAM_seed_named.faa -x dev_utils/TIGRFAM_info.tsv \
--r McrA -o McrA_purity -p treesapp/data/ -m prot -n 2
+treesapp purity -i dev_utils/TIGRFAM_seed_named.faa -x dev_utils/TIGRFAM_info.tsv -r treesapp/data/McrA_build.pkl \
+-o ~/Desktop/McrA_purity -m prot -n 2
 ```
 
-`-p treesapp/data/` specifies the path to the RefPkg, indicating that this RefPkg was created and
- individual HMM, alignment, tree and lineage information files were copied to their respective directories
+`-r treesapp/data/McrA_build.pkl` specifies the path to the RefPkg (a Python pickle file), containing it's 
+ profile HMMs, multiple sequence alignment, tree and lineage information files
   (details can be found in the [treesapp create tutorial](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP)).
 
-## Output
+# Output
 
 The output should be:
 ```
