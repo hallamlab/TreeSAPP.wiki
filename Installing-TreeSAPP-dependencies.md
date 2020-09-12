@@ -13,19 +13,7 @@ Alternatively, if you want to keep these versions separate from those in your PA
  Relative to here, `sub_binaries/` is in `~/treesapp_venv/lib/python3.7/site-packages/treesapp/sub_binaries/`.
  Your path will be different if you are using a Python 3 version other than 3.7.
 
-## Required
-
-### RAxML
-A simple `git clone` of their [GitHub page](https://github.com/stamatak/standard-RAxML) should work
-for Linux and Mac operating systems.
-From here, consult the README file in the standard-RAxML directory for installation instructions using make. 
-We highly recommend *only using release 8.2.12* as older versions were found to not estimate pendant distances of placements as accurately.
-However, the executable MUST be named `raxmlHPC` or it will not be found by TreeSAPP!
-
-**Recommended version**: 8.2.12
-
-**Citation**: Stamatakis, A. (2006). RAxML-VI-HPC: Maximum likelihood-based phylogenetic analyses with thousands of taxa and mixed models.
- Bioinformatics, 22(21), 2688–2690. https://doi.org/10.1093/bioinformatics/btl446
+# Required
 
 ### HMMER
 TreeSAPP uses HMMER for identifying marker gene sequences in proteins and genomes
@@ -59,7 +47,21 @@ BMGE is used for selecting phylogenetically informative regions from multiple se
 **Citation**: Criscuolo, A., & Gribaldo, S. (2010). BMGE (Block Mapping and Gathering with Entropy): A new software for selection of phylogenetic informative regions from multiple sequence alignments.
  BMC Evolutionary Biology, 10(1). https://doi.org/10.1186/1471-2148-10-210
 
-## Optional
+### EPA-NG
+EPA-NG is used for phylogenetic placement in TreeSAPP, the process of mapping query sequences onto branches of a reference tree. It can be installed using [conda](https://anaconda.org/bioconda/epa-ng), or from source by following the instructions [here](https://github.com/Pbdas/epa-ng#installation).
+
+**Recommended version**: 0.3.7
+
+**Citation**: Barbera, P., Kozlov, A. M., Czech, L., Morel, B., & Stamatakis, A. (2018). EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences. Systematic Biology, 0(0), 291658. https://doi.org/10.1101/291658
+
+### RAxML-NG
+RAxML-NG is the next generation of RAxML - the previous workhorse of TreeSAPP. It is used for inferring phylogenies and bootstrapping. The easiest method for [installing RAxML-NG](https://github.com/amkozlov/raxml-ng#installation-instructions) is by downloading a pre-compiled binary to somewhere in your environment's path. It can also be compiled and installed from source by following their instructions.
+
+**Recommended version**: 1.0.0
+
+**Citation**: Kozlov, A. M., Darriba, D., Flouri, T., Morel, B., & Stamatakis, A. (2019). RAxML-NG: a fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. Bioinformatics, 35(21), 4453–4455. https://doi.org/10.1093/bioinformatics/btz305
+
+# Optional
 
 If you would like to build or update reference packages you will also need to install `FastTree`, `MAFFT`, `USEARCH` and `OD-Seq`.
 
