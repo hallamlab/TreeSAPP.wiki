@@ -1,8 +1,14 @@
+# Overview
+
 This tutorial is to show the usefulness, and sometimes necessity, of `treesapp layer` to improve the classifications
  of TreeSAPP beyond functional and taxonomic annotations. 
 With this module, users are able to use annotation files (colours_style.txt) from iTOL to add anything from 
  taxonomic guild to metabolic information, or really any aspect of a gene that is phylogenetically conserved,
  to the marker_contig_map.tsv file from `treesapp assign`.
+
+**Supported versions >=0.6.8**
+
+***
 
 ## Ingredients
 
@@ -24,9 +30,8 @@ In this example, we will be using annotation files that come with TreeSAPP,
 We have classified McrA (M0701) and DsrAB (S0001) sequences found in the file 'marker_test_suite.faa' so
  the next step is to add the metabolic annotations for McrA and the gene annotations for DsrAB.
 The DsrAB reference package was created from seed sequences in the [FunGene](http://fungene.cme.msu.edu/) database for
- DsrA and DsrB, together in a single tree.
-This works because they are paralogs that have evolved to form the holoenzyme
- necessary for dissimilatory sulfite reduction.
+ DsrA and DsrB, together in a single phylogeny.
+This works because they are paralogs that form the holoenzyme necessary for dissimilatory sulfite reduction.
 
 ```bash
 treesapp layer --treesapp_output marker_test/
