@@ -1,27 +1,42 @@
+# Overview
+
 This tutorial is meant for users who would like to analyze a gene family lacking an associated TreeSAPP reference package (refpkg).
  This tutorial is also useful to people who find a refpkg is
  completely useless to them and would rather start over than use `treesapp update`.
 
-**Supported version(s)==0.6.8**
+**Supported versions >=0.8.9**
 
-## Ingredients
+***
+
+# Table of Contents
+
+* [Ingredients](#ingredients)
+* [Reference sequences](#reference-sequences)
+  * [Alternative sources](#alternative-sources)
+* [Creating the reference package](#creating-the-reference-package)
+* [Integration](#integration)
+* [Creating multiple versions](#creating-multiple-versions)
+
+# Ingredients
 
 The subcommand we will need to use for this tutorial is `treesapp create`.
 This subcommand's workflow is visualized below:
 
-![alt text](https://github.com/hallamlab/TreeSAPP/blob/master/docs/create_workflow.png)
+<p align="center">
+<img src="https://github.com/hallamlab/TreeSAPP/blob/master/docs/create_workflow.png" width="800px">
+</p>
 
 As you can see `treesapp create` depends on several other open source software.
-Most of these are also dependencies of `treesapp assign` (HMMER, RAxML, BMGE) but some are not (FastTree, MAFFT, USEARCH, OD-Seq).
+Some of these are also dependencies of `treesapp assign` (HMMER, EPA-NG, BMGE) and several are not (FastTree, RAxML-NG, MAFFT, USEARCH, OD-Seq).
 
 To promote transparency and reproducibility, TreeSAPP assumes that the sequences (either nucleotide or protein)
  are accessioned on the NCBI and therefore available through BioPython's Entrez API.
 This allows TreeSAPP to automatically determine the taxonomic lineage assigned to each sequence without this information
  being provided. Hopefully this means less work for you!
-However, seeing as folks will invariably want to work with the latest and greatest sequences there is a way to 
- include lineage information in the FASTA input for as-of-yet unaccessions sequences (below).
+However, seeing as folks will invariably want to work with the latest sequences, there are ways to 
+ provide lineage information for as-of-yet unaccessions sequences (below).
 
-## Step 1. Downloading the sequences
+# Step 1. Reference sequences
 
 ### What databases can I retrieve sequences from?
 
@@ -34,27 +49,38 @@ FunGene is also great since they have hidden Markov models (HMMs) for every gene
 Since we're building a reference tree I suggest downloading all full
  length and near-full length genes, so setting that HMM coverage parameter to between 60 and 90%.
 
-Apart from FunGene, the NCBI itself is another great option though you must be extremely wary of the sequences it returns.
- Non-homologous sequences are often returned by queries so while aggressive length and taxonomic filters are your friend,
-manual review is required.
+[EggNOG](http://eggnog5.embl.de/#/app/home) is another source of curated orthologous groups.
+The breadth of families available here is astounding and more often than not they do have the sequences you're looking for.
+What I've found handy is first looking for the Cluster of Orthologous Gene (COG) identifier on NCBI's [Conserved Domains](https://www.ncbi.nlm.nih.gov/Structure/cdd/cdd.shtml) database. Then I'd use that identifier to search for the sequences I'm interested in on EggNOG.  
+Unfortunately, the breadth of taxa covered by EggNOG is limited to *just* 5,090 organisms.
+In many cases this is good enough to build a 'seed' reference package, especially if you're building a reference package of a well-conserved, or housekeeping, gene.
+Yet, there are plenty of scenarios where the number of sequences downloaded is just too few for your objective and a more comprehensive reference package is required. More on that below.
 
-### Alternative databases
+### Alternative sources
 
-FunGene and the NCBI are my favourite options, though this leaves out
+EggNOG and FunGene are my favourite sources, though this leaves out
 the vast majority of biological sequence databases for no reason other than simplicity.
 IMG, KEGG, UniProt, Pfam, and other similar databases are all great but they lack an API to retrieve lineage information,
- and therefore this needs to be provided in the header.
+ and therefore this needs to be provided in either a separate table or the FASTA headers.
  
- If you want to include sequences that haven't been uploaded and accessioned in Entrez,
-  you can do so by modifying the sequence's FASTA header to follow the format:
+First, the table. The lineage table can be provided using the `--seqs2lineage` argument. The format of the lineage table is tabular or comma-separated with the fields:
+
+|SeqID | Organism | Lineage | Domain | Phylum | Class | Order | Family | Genus | Species |
+| - | - | - | - | - | - | - | - | - | - |
+
+'SeqID' must be the first field and it can be a prefix of the query sequences that were placed. This is useful when the queries are contigs (i.e. nucleotide sequences) but the amino acid open-reading frames were classified. Providing the contig name as the 'SeqID' will work.
+Some of these fields are redundant and not all are required. If the “Lineage” field is provided, the separated rank fields (e.g. “Domain”, “Phylum”, etc.) are not needed and vice versa.
+If the lineage field is used there are two things that can help you and TreeSAPP: first off, other non-canonical ranks (e.g. sub-order, super-phylum, etc.) should be removed from the lineage. Secondly, it is best to explicitly include the rank-prefixes in the lineages (d__Archaea; p__Euryarchaeota) so TreeSAPP doesn’t have to do this later. The “Organism” field is also optional and the most resolved rank is used in its place if it is missing.
+
+The second option, involves modifying the sequence's FASTA header to follow the format:
  >SeqID lineage=cellular organisms; Domain; Phylum; Class [Organism_name]
  
- where `SeqID` should be replaced with a temporary, unique accession or ID (e.g. AMH87091),
+ where 'SeqID' should be replaced with a temporary, unique accession or ID (e.g. AMH87091),
   "Domain; Phylum; Class" need to be replaced with the appropriate values for the organism this sequence was derived from, 
-  and `Organism_name` should be replaced with the appropriate organism name, such as 'Candidatus Moimicrobe mangepain'.
+  and `Organism_name` should be replaced with the appropriate organism name, such as 'Candidatus Methanophagales'.
   No quotes required, though.
 
-## Step 2. Creating the reference package
+# Step 2. Creating the reference package
 
 The most basic refpkg consists of 4 files:
 a multiple sequence alignment file in FASTA format, a HMM, a tree in NEWICK format, and a table mapping identifiers
@@ -63,9 +89,9 @@ a multiple sequence alignment file in FASTA format, a HMM, a tree in NEWICK form
 A basic command could look something like this:
 ```
 $ treesapp create \
- --fasta_input rpoB_proteins.faa --output_dir rpoB_TreeSAPP_create \
- --refpkg_name rpoB --cluster --identity 0.90 \
- --num_procs 8 --molecule prot
+--fastx_input rpoB_proteins.faa --output rpoB_TreeSAPP_create \
+--refpkg_name rpoB --cluster --similarity 0.90 \
+--num_procs 8 --molecule prot
 ```
 
 Other options that some may find useful are `--profile`, `--guarantee`, `--accession2taxid`, `--fast`, and `--headless`.
@@ -77,9 +103,9 @@ In some cases this is desired while in others it could complicate phylogenetic i
 It is advised to use an HMM that models the domain you're interested in and to build a refpkg from these sequences only.
 This is also handy if you don't fully trust the sequences you're using to build a refpkg.
 
-`--fast` invokes "fast mode" where FastTree is used to build the phylogenetic tree instead of RAxML.
+`--fast` invokes "fast mode" where FastTree is used to build the phylogenetic tree instead of RAxML-NG.
  The main advantage here is speed. Currently a tree with bootstrap values is not generated in fast-mode.
-We have not observed a significant difference in classification performance between RAxML and FastTree phylogenies,
+We have not observed a significant difference in classification performance between RAxML-NG and FastTree phylogenies,
  so if you are building a large refpkg I suggest using fast mode.
 
 `--headless` is useful when building refpkgs on a server and don't want to be prompted for any reason.
@@ -98,16 +124,15 @@ We use prot.accession2taxid.
 Note: its only worthwhile if you have many hundreds or thousands of sequences in your input that need to be assigned a lineage.
 Otherwise it is probably faster to just wait for TreeSAPP to send queries to the Entrez database.
 
-## Step 3. Integration
+# Step 3. Integration
 
 The final step is to run those final commands that were printed as `treesapp create` completed.
 They should look something like this:
 ```
-To integrate these data for use in TreeSAPP, the following steps must be performed:
-1. Include properly formatted 'denominator' codes in data/tree_data/ref_build_parameters.tsv
-2. $ cp rpoB_create_85/TreeSAPP_files_rpoB/tax_ids_rpoB.txt TreeSAPP/treesapp/data/tree_data/
-3. $ cp rpoB_create_85/TreeSAPP_files_rpoB/rpoB_tree.txt TreeSAPP/treesapp/data/tree_data/
-4. $ cp rpoB_create_85/TreeSAPP_files_rpoB/rpoB.hmm TreeSAPP/treesapp/data/hmm_data/
+To integrate this package for use in TreeSAPP the following steps must be performed:
+1. Replace the current refpkg_code 'Z1111' with:
+`treesapp package edit refpkg_code $code --overwrite --refpkg_path RefPkgs/Translation/RpoB/seed_refpkg/final_outputs/RpoB_build.pkl` where $code is a unique identifier.
+2. Copy RefPkgs/Translation/RpoB/seed_refpkg/final_outputs/RpoB_build.pkl to a directory containing other reference packages you want to analyse. This may be in treesapp_venv/lib/python3.7/site-packages/treesapp//data/ or elsewhere
 ```
 
 These need to be executed outside of `treesapp create` since it looks for all refpkg files in subdirectories
@@ -119,22 +144,19 @@ This brings us, dear reader, to evaluating the quality of refpkgs with [`treesap
 
 An upcoming tutorial will show you how to estimate the taxonomic classification accuracy with your new refpkg using `treesapp evaluate`. 
   
-## Creating multiple versions
+# Creating multiple versions
 
 A significant time sink is waiting for TreeSAPP to download the lineages associated with each sequence accession.
 This time can be saved if you're building multiple refpkgs from the same FASTA file,
  say by  clustering at different sequence similarities.
-After creating the first refpkg just make the output directories for the other versions and copy the
- `accessions_id_lineage_map.tsv` to those directories. Here is an example:
+After creating the first RefPkg just make the output directories for the other versions and copy the
+ `accessions_id_lineage_map.tsv` for reuse. Here is an example:
 
 ```
-$ treesapp create \
- -i rpoB_proteins.faa -o rpoB_create_90/ \
- -n 4 -c rpoB -p 0.90 --cluster --taxa_lca
-$ mkdir rpoB_create_80/
-$ mkdir rpoB_create_70/
-$ cp rpoB_create_90/intermediates/accessions_id_lineage_map.tsv rpoB_create_80/
-$ cp rpoB_create_90/intermediates/accessions_id_lineage_map.tsv rpoB_create_70/
+$ treesapp create -i rpoB_proteins.faa -o rpoB_create_90/ \
+ -n 4 -c RpoB -p 0.90 --cluster -m prot
+$ cp rpoB_create_90/intermediates/accession_id_lineage_map.tsv ./RpoB_accession_id_lineage_map.tsv
+$ treesapp create -i rpoB_proteins.faa -o rpoB_create_80/ \
+ -n 4 -c RpoB -p 0.80 --cluster -m prot --accession2lin RpoB_accession_id_lineage_map.tsv
 ```
 
-Following this, run `treesapp create` for the other versions.
