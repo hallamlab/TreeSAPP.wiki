@@ -14,8 +14,8 @@ This tutorial is meant for users who would like to analyze a gene family lacking
 * [Reference sequences](#reference-sequences)
   * [Alternative sources](#alternative-sources)
 * [Creating the reference package](#creating-the-reference-package)
+  * [Creating multiple versions](#creating-multiple-versions)
 * [Integration](#integration)
-* [Creating multiple versions](#creating-multiple-versions)
 
 # Ingredients
 
@@ -124,6 +124,26 @@ We use prot.accession2taxid.
 Note: its only worthwhile if you have many hundreds or thousands of sequences in your input that need to be assigned a lineage.
 Otherwise it is probably faster to just wait for TreeSAPP to send queries to the Entrez database.
 
+## Creating multiple versions
+
+A significant time sink is waiting for TreeSAPP to download the lineages associated with each sequence accession.
+This time can be saved if you're building multiple RefPkgs from the same FASTA file,
+ say by  clustering at different sequence similarities.
+Additionally, if you want to maintain the reference package and update it as new versions of TreeSAPP are released,
+ keeping the file that maps sequence names to their lineages will save much time.
+
+After creating the first RefPkg, copy the file `accession_id_lineage_map.tsv` for reuse. Here is an example:
+
+```
+$ treesapp create -i rpoB_proteins.faa -o rpoB_create_90/ \
+ -n 4 -c RpoB -p 0.90 --cluster -m prot
+$ cp rpoB_create_90/intermediates/accession_id_lineage_map.tsv ./RpoB_accession_id_lineage_map.tsv
+$ treesapp create -i rpoB_proteins.faa -o rpoB_create_80/ \
+ -n 4 -c RpoB -p 0.80 --cluster -m prot --accession2lin RpoB_accession_id_lineage_map.tsv
+```
+
+Just be sure that you don't use the flag `--delete` during the first build as it will remove the intermediate files, including `accession_id_lineage_map.tsv`.
+
 # Step 3. Integration
 
 The final step is to run those final commands that were printed as `treesapp create` completed.
@@ -143,20 +163,3 @@ of a single location. These are not copied automatically for two reasons:
 This brings us, dear reader, to evaluating the quality of refpkgs with [`treesapp purity`](https://github.com/hallamlab/TreeSAPP/wiki/Testing-the-functional-purity-of-reference-packages).
 
 An upcoming tutorial will show you how to estimate the taxonomic classification accuracy with your new refpkg using `treesapp evaluate`. 
-  
-# Creating multiple versions
-
-A significant time sink is waiting for TreeSAPP to download the lineages associated with each sequence accession.
-This time can be saved if you're building multiple refpkgs from the same FASTA file,
- say by  clustering at different sequence similarities.
-After creating the first RefPkg just make the output directories for the other versions and copy the
- `accessions_id_lineage_map.tsv` for reuse. Here is an example:
-
-```
-$ treesapp create -i rpoB_proteins.faa -o rpoB_create_90/ \
- -n 4 -c RpoB -p 0.90 --cluster -m prot
-$ cp rpoB_create_90/intermediates/accession_id_lineage_map.tsv ./RpoB_accession_id_lineage_map.tsv
-$ treesapp create -i rpoB_proteins.faa -o rpoB_create_80/ \
- -n 4 -c RpoB -p 0.80 --cluster -m prot --accession2lin RpoB_accession_id_lineage_map.tsv
-```
-
