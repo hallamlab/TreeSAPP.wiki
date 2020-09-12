@@ -1,6 +1,16 @@
+# Introduction
+
+In this tutorial we will cover most of the available modules in TreeSAPP<sup>[1](#references)</sup>:
+ `create`, `package`, `purity`, `assign`, `update`, and `layer`.
+
+The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases<sup>[2](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
+
+**Supported version(s) ==0.8.7** or the accompanying singularity container.
+
+***
+
 # Table of Contents
 
-- [Introduction](#Introduction)
 - [Prerequisites](#Prerequisites)
 - [Create a reference package](#create-a-reference-package)
 - [Test the purity of a reference package](#test-the-purity-of-a-reference-package)
@@ -16,16 +26,9 @@
 - [References](#references)
 
 
-# Introduction
-
-In this tutorial we will cover most of the available modules in TreeSAPP<sup>[1](#references)</sup>:
- `create`, `package`, `purity`, `assign`, `update`, and `layer`.
-
-The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases<sup>[2](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
-
 # Prerequisites
 
-The tutorial relies on a `singularity` container with a specific version of TreeSAPP installed (0.8.7). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the latest Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
+The tutorial relies on a `singularity` container with a specific version of TreeSAPP installed (0.8.7). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
 
 Running the tutorial will require approximately 1 Gb of disk space.
 
@@ -160,12 +163,17 @@ The command should take a few seconds to run and if you see a 'TreeSAPP has fini
 First off, we can quickly and easily view where the sequences were placed on the phylogeny using the interactive Tree of Life (iTOL)<sup>[3](#references)</sup>.
 Navigate to https://itol.embl.de/ using a web browser. Open the directory `p_amoA_FunGene9.5_isolates_assign/iTOL_output/XmoA/` and upload the file XmoA_complete_profile.jplace. This JPlace file contains both the phylogeny and the location of the placements that will be visualized.  
 Next, navigate to the page displaying the phylogeny and click-and-drag the file `XmoA_labels.txt` into the iTOL window. This should convert the TreeSAPP identifiers (e.g. 1_XmoA) to more useful descriptions with the organism name and accession for each leaf node.  
-Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and the figure should look identical to this:
 
-![FunGene PmoA and AmoA mapped onto the reference phylogenym, viewed using iTOL](https://github.com/hallamlab/TreeSAPP/blob/master/docs/P_AmoA_tutorial_iTOL.png)
+Finally, turn on the "Phylogenetic Placements" dataset (right of the screen) and the figure should look identical to this figure on the right.
 
+<p>
+    <img align="right" src="https://github.com/hallamlab/TreeSAPP/blob/master/docs/P_AmoA_tutorial_iTOL.png" width="600px">
+</p>
+
+The XmoA phylogeny with FunGene sequences placed onto it. 
 The red bubbles represent sequence placements with the size of the bubble indicating the number of placements on a branch.
-There were 74 sequences classified, 34 of which were placed on the clade representing members of the _Gammaproteobacteria_ order _Methylococcales_. Another 15 sequences were placed on the clade of _Betaproteobacteria_, represented by the genera _Nitrosospira_ and _Nitrosomonas_.
+There were 74 sequences classified, 34 of which were placed on the clade representing members of the _Gammaproteobacteria_ order _Methylococcales_. Another 15 sequences were placed on the clade of _Betaproteobacteria_, represented by the genera _Nitrosospira_ and _Nitrosomonas_.  
+
 
 ## Classification table
 
@@ -243,7 +251,11 @@ More information is available on iTOL's [help pages](https://itol.embl.de/help.c
 
 Perhaps when you're done annotating enough clades your phylogeny will look something like this:
 
-![](https://github.com/hallamlab/TreeSAPP/blob/ng-update/docs/XmoA_tutorial_iTOL_colours.png)
+
+<p align="center">
+<img src="https://github.com/hallamlab/TreeSAPP/blob/ng-update/docs/XmoA_tutorial_iTOL_colours.png" width="800px">
+</p>
+
 
 ## Reclassify and layer annotations onto classification table
 
