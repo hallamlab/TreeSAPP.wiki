@@ -1,28 +1,45 @@
 # Overview
 
-TreeSAPP's gene-centric classification workflow assigns both a gene name and taxonomic label to proteins. It is capable of classifying either genomic or proteomic sequences in this manner, and they can be derived from genomes (isolates, single-cell amplified or metagenome-assembled) or metagenomes. The TreeSAPP subcommand used for classifying sequences is `treesapp assign`. Nucleotide reference packages are currently not supported.
+TreeSAPP's gene-centric classification workflow assigns both a gene name and taxonomic label to amino acid sequences. It is capable of classifying either genomic or proteomic sequences in this manner, and they can be derived from genomes (isolate, single-cell amplified or metagenome-assembled) or metagenomes. The TreeSAPP subcommand used for classifying sequences is `treesapp assign`. Nucleotide reference packages are currently not supported.
+
+**Supported versions >=0.8.9**
 
 ***
 
+# Table of Contents
+
+* [Workflow description](#workflow-description)
+* [Usage](#usage)
+  * [basic usage](#basic-usage)
+  * [recommended arguments](#recommended-arguments)
+  * [targeted classifications](#targeted-classifications)
+  * [abundance estimates](#abundance-estimates)
+* [Outputs](#outputs)
+  * [classification table](#classification-table)
+  * [iTOL inputs](#itol-inputs)
+* [References](#references)
+
+
 # Workflow description
 
-The standard workflow begins with conceptually translating open reading frames (ORFs) using Prodigal **[1]**.
-The protein ORFs are then queried against a set of hidden Markov models (HMMs) using `hmmsearch` from the HMMER suite **[2]**. Proteins that are deemed homologous are then divided into groups based on the regions they aligned to in the HMM profile and these groups are used in a profile alignment with `hmmalign` to generate a multiple sequence alignment with reference and query sequences. RAxML's evolutionary placement algorithm (EPA) is used to insert the query sequences into the reference phylogeny **[3]**. Each placement, called a PQuery, is assigned a likelihood weight ratio, and distal and pendant length distances **[4]**. These are used for further filtering out non-homologous sequences.
+The classification workflow begins with conceptually translating open reading frames (ORFs) using Prodigal **[1]**.
+The protein ORFs are then queried against a set of profile hidden Markov models (HMMs) using `hmmsearch` from the HMMER suite **[2]**. Proteins that are deemed homologous are then divided into groups based on the regions they aligned to in the profile HMM and these groups are used in a profile alignment with `hmmalign` to generate a multiple sequence alignment with reference and query sequences. The evolutionary placement algorithm (EPA-NG) is used to insert the query sequences into the reference phylogeny **[3]**. Each placement, called a PQuery, is assigned a likelihood weight ratio, and distal and pendant length distances **[4]**. These are used for further filtering out non-homologous sequences.
 
 PQueries are assigned a taxonomic label based on the lowest common ancestor (LCA) of their descendents. Furthermore, a taxonomic rank is recommended by a linear model that models the correlation between taxonomic rank and phylogenetic distance. This is useful in situations where a PQuery is placed on an edge with few children such that the LCA is highly resolved but the phylogenetic distance between the query and ancestral reference state is large.
 
 Finally, classified sequences are written to a classification table and PQueries are concatenated into a single JPlace file for each reference package's classifications. The latter can be used for visualization with iTOL **[5]**.
 
 Here is a diagram of the workflow:
-![alt text](https://github.com/hallamlab/TreeSAPP/blob/master/docs/assign_workflow.png)
 
-***
+<p align="center">
+<img src="https://github.com/hallamlab/TreeSAPP/blob/master/docs/assign_workflow.png" width="700px">
+</p>
 
 # Usage
 
 `treesapp assign` only requires a single FASTA-formatted file containing either genomic or protein sequences.
 
-### Basic usage
+## Basic usage
 
 By default TreeSAPP assumes the inputs are genomic sequences and will run Prodigal.
 
@@ -36,17 +53,20 @@ If you have protein sequences you can skip this step by including `-m prot`.
 treesapp assign -i proteins.faa -o treesapp_output/ -m prot
 ```
 
-### Recommended arguments
-
-In addition to the basics, we tend to also extract phylogenetically informative regions from multiple sequence alignments using BMGE with the flag `--trim_align` **[6]**. This speeds up the phylogenetic placement stage without significantly harming classification performance.
-
-Another favourite of ours is jacking up the number of threads available to Prodigal (FASTA is split into chunks and Prodigal is ran in parallel), HMMER, and RAxML with `--num_procs`.
+## Recommended arguments
 
 For a list of all available arguments use `treesapp assign -h`.
 
-### Targeted classifications
+In addition to the basics, we tend to also extract phylogenetically informative regions from multiple sequence alignments using BMGE with the flag `--trim_align` **[6]**. This speeds up the phylogenetic placement stage without significantly harming classification performance.
 
-`treesapp assign` identifies homologs using all reference packages by default, although in many circumstances this is not necessary or desired. The argument for selecting the subset of reference packages to query is `-t`. This requires one or more comma-separated reference package codes, **not** the short-form gene or protein name. These codes can be found by running `treesapp info -v`. The bottom chunk of standard output lists the gene/protein names mapped to reference package codes, descriptions and other information. Here is an example:
+Another favourite of ours is jacking up the number of threads available to Prodigal (FASTA is split into chunks and Prodigal is ran in parallel), HMMER, and EPA-NG with `--num_procs`.
+
+If you're not interested in using the reference packages provided in the GitHub version (maybe you've happened upon our [RefPkgs](https://github.com/hallamlab/RefPkgs) repository!) and you want to classify sequences using different ones, you can direct TreeSAPP to these with the argument `--refpkg_dir`. This transitions us nicely into the following section.
+
+## Targeted classifications
+
+`treesapp assign` identifies homologs using all reference packages by default, although in many circumstances this is not necessary or desired. The argument for selecting the subset of reference packages to query is `-t`. This requires one or more comma-separated reference package codes, or short-form gene or protein name(s).
+The selection can be found by running `treesapp info -v`. The bottom chunk of standard output lists the gene/protein names mapped to reference package codes, descriptions and other information. Here is an example:
 
 ```
 S0001 -> DsrAB, prot, functional, Dissimilatory sulfite reductase alpha/beta subunits [EC:1.8.99.5], 16_May_2019
@@ -60,9 +80,9 @@ M0702 -> McrB, prot, functional, Methyl coenzyme M reductase beta subunit, 05_De
 M0705 -> McrG, prot, functional, Methyl coenzyme M reductase gamma subunit, 05_Dec_2018
 ```
 
-To analyze just the McrABG subunits (last three rows), you would include `-t M0701,M0702,M0705` in your `treesapp assign` command.
+To analyze just the McrABG subunits (last three rows), you could include `-t McrA,McrB,McrG` in your `treesapp assign` command.
 
-### Abundance estimates
+## Abundance estimates
 
 `treesapp assign` is also capable of assigning FPKM abundance values to classified sequences when the `--fpkm` flag is invoked. At least one FASTQ file is also required (using the `-r` argument) and a second if the reads are paired end and not interleaved (path provided to `-2`). The `--pairing` option is used to specify whether the library is paired-end ('pe') or single-end ('se').
 
@@ -70,37 +90,42 @@ BWA is used to index the classified nucleotide ORF sequences then map reads to t
 
 This routine is only available if a genome was provided and Prodigal was ran - we cannot map DNA reads to protein sequences.
 
-***
 
 # Outputs
 
-### Classification table
+There are a variety of output files generated by `treesapp assign`. Those that are most useful are the classification table and the inputs for visualization with [iTOL](https://itol.embl.de/). In addition to these, in the `final_ouputs/` directory there is a FASTA file containing all of the classified query sequences, already truncated to include just the homologous region. The `intermediates/` directory contains many other files such as intermediate JPlace files, MSAs, and more.
 
-The table containing classifications, that is the output that most people would be interested in, is `final_outputs/marker_contig_map.tsv` under the output directory. Each row contains a single classified sequence with the gene/protein name and taxonomic label it was classified as. Chances are, you are just interested in the first six columns.
+## Classification table
 
-The column names and descriptions follow:
+The table containing functional and taxonomic classifications for the queries is `final_outputs/marker_contig_map.tsv` under the output directory. Each row represents the classification for a single query sequence with the gene/protein name and taxonomic label it was classified as. Chances are, you are just interested in the first six columns.
 
-* `Sample`: Name of the sample the ORF originated from. This is taken from the name of the FASTA file provided to `-i`/`--fasta_input` except when the `--fpkm` flag is used, in which case the name is taken from the FASTQ file(s).
-* `Query`: Name of the query protein sequence or conceptually translated ORF sequence.
-* `Marker`: Name of the reference package (i.e. gene or protein name) the query sequence was classified as. If you are unfamiliar with this name, `treesapp info -v` can give you a brief description.
-* `Length`: Length of the query sequence that was aligned to the reference profile HMM and subsequently used for phylogenetic placement. This could be, and usually is, a subsequence of the full-length ORF or protein sequence.
-* `Taxonomy`: Taxonomic label assigned to the query sequence based on LCA alone. Should only be used for development and testing purposes.
-* `Confident_Taxonomy`: Final taxonomic label assigned to the query sequence.
-* `Abundance`: The abundance of the query sequence in the dataset. If `--fpkm` was not used it is set to 1, otherwise it is a fragments per kilobase per million mappable reads (FPKM) value.
-* `iNode`: The internal node number representing where on the reference phylogeny the query sequence was placed.
-* `LWR`: Likelihood weight ratio assigned to the query by RAxML-EPA.
-* `EvoDist`: Sum of all phylogenetic distances calculated by RAxML-EPA as well as the average node-to-tip distances.
-* `Distances`: A comma-separated list of the distances that summed to equal `EvoDist`
+| **Field** | **Description** |
+| - | - |
+| `Sample` | Name of the sample the ORF originated from. This is taken from the name of the FASTA file provided to `-i`/`--fasta_input` except when the `--fpkm` flag is used, in which case the name is taken from the FASTQ file(s). |
+| `Query` | Name of the query protein sequence or conceptually translated ORF sequence. |
+| `Marker` | Name of the reference package (i.e. gene or protein name) the query sequence was classified as. If you are unfamiliar with this name, `treesapp info -v` can give you a brief description. |
+| `Start_pos` | Left-most alignment position on the query sequence to the reference profile HMM. **\*** |
+| `End_pos` | Length of the query sequence that was aligned to the reference profile HMM and subsequently used for phylogenetic placement. This could be, and usually is, a subsequence of the full-length ORF or protein sequence. |
+| `Taxonomy` | Taxonomic label assigned to the query sequence based on LCA alone and the rank recommended by the reference package's linear model. **\*\*** |
+| `Abundance` | The abundance of the query sequence in the dataset. If `--fpkm` was not used it is set to 1, otherwise it is a fragments per kilobase per million mappable reads (FPKM) value. |
+| `E-value` | The Expectation value for the aligned query sequence calculated by `hmmsearch`. |
+| `iNode` | The internal node number representing where on the reference phylogeny the query sequence was placed. |
+| `LWR` | Likelihood weight ratio assigned to the query by RAxML-EPA. |
+| `EvoDist` | Sum of all phylogenetic distances calculated by RAxML-EPA as well as the average node-to-tip distances. |
+| `Distances` | A comma-separated list of the distances that summed to equal `EvoDist` |
 
-### iTOL inputs
+**Notes:**  
+\* The total homologous sequence length was substituted for the `Start_pos` and `End_pos` fields in version 0.8.7  
+\** The LCA-only taxonomy was removed in version 0.8.7
 
-Within the root output directory, there is a directory called `iTOL_output/`. Within there is a directory for each of the reference package names that query sequences were assigned to and within *those* are files you can use to visualize your placements in [iTOL](https://itol.embl.de/).
+## iTOL inputs
+
+Within the root output directory, there is a directory called `iTOL_output/`. Within there is a directory for each of the reference package names that query sequences were assigned to and within *those* are files you can use to visualize your placements in iTOL.
 
 If you have an iTOL account already you should login first and once you are in your workspace click-and-drag the JPlace file from one of the iTOL output refpkg directories into a workspace. If you do not have an iTOL account (and don't want to get one) you can navigate to the "Upload" button at the top of the page and upload the JPlace file through that.
 
 Once you are viewing the phylogeny you should toggle on the "Phylogenetic Placements" dataset. Then, to finish uploading the annotation files, click-and-drag the remaining files in that directory (e.g. McrA_labels.txt, McrA_colour_strip.txt, etc.) onto the webpage *et voila*, you have a b-e-a-utiful phylogeny showing you where sequences in your dataset were placed.
 
-***
 
 # References
 
@@ -108,7 +133,7 @@ Once you are viewing the phylogeny you should toggle on the "Phylogenetic Placem
 
 **[2]** Eddy, S. R. (1998). Profile hidden Markov models. Bioinformatics (Oxford, England), 14(9), 755–763. https://doi.org/btb114
 
-**[3]** Berger, S. A., Krompass, D., & Stamatakis, A. (2011). Performance, accuracy, and web server for evolutionary placement of short sequence reads under maximum likelihood. Systematic Biology, 60(3), 291–302. https://doi.org/10.1093/sysbio/syr010
+**[3]** Barbera, P., Kozlov, A. M., Czech, L., Morel, B., & Stamatakis, A. (2018). EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences. Systematic Biology, 0(0), 291658. https://doi.org/10.1101/291658
 
 **[4]** Matsen, F. A., Hoffman, N. G., Gallagher, A., & Stamatakis, A. (2012). A format for phylogenetic placements. PLoS ONE, 7(2), 1–4. https://doi.org/10.1371/journal.pone.0031009
 
