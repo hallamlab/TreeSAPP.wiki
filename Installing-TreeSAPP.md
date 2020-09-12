@@ -1,6 +1,6 @@
 ### System requirements:
 
-TreeSAPP requires any Python versions 3.5, 3.6, 3.7 and 3.8. Python 2.x isn't supported and never will be, sorry for any inconvenience.
+TreeSAPP requires any Python versions 3.6, 3.7 and 3.8. Python 2.x isn't supported and never will be, sorry for any inconvenience.
 
 ### Conda
 TreeSAPP and most of its dependencies can be installed in its own environment using conda.
