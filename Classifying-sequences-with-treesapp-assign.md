@@ -110,8 +110,8 @@ The table containing functional and taxonomic classifications for the queries is
 | `Abundance` | The abundance of the query sequence in the dataset. If `--fpkm` was not used it is set to 1, otherwise it is a fragments per kilobase per million mappable reads (FPKM) value. |
 | `E-value` | The Expectation value for the aligned query sequence calculated by `hmmsearch`. |
 | `iNode` | The internal node number representing where on the reference phylogeny the query sequence was placed. |
-| `LWR` | Likelihood weight ratio assigned to the query by RAxML-EPA. |
-| `EvoDist` | Sum of all phylogenetic distances calculated by RAxML-EPA as well as the average node-to-tip distances. |
+| `LWR` | Likelihood weight ratio assigned to the query by EPA-NG. |
+| `EvoDist` | Sum of all phylogenetic distances calculated by EPA-NG as well as the average node-to-tip distances. |
 | `Distances` | A comma-separated list of the distances that summed to equal `EvoDist` |
 
 **Notes:**  
