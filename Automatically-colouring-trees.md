@@ -10,4 +10,19 @@
 
 ## Ingredients
 
+To use `treesapp colour` all you really need is one or more reference packages. If you want to see all that we have available, check out our [RefPkgs repository](https://github.com/hallamlab/RefPkgs). If nothing catches your eye there, you can easily create a new reference package using [treesapp create](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP).
+
+If you'd like to create iTOL annotation files to visualize a property of the reference package other than taxonomy, you'll need a special table for that! An example we're going to use later in this tutorial is [Mcr_taxonomy-phenotype_map.tsv](https://github.com/hallamlab/TreeSAPP/blob/master/tests/test_data/Mcr_taxonomy-phenotype_map.tsv). These tables consist of two columns: the first is a taxonomic label and the second is some phenotype you wish to visualize. In our Mcr example, the phenotypes are the different flavours of methanogenesis and methanotrophy. Here are the first few rows:
+
+| | |
+|-|-|
+| g__Methanothrix | Aceticlastic |
+| o__Methanomicrobiales | CO2-dependent hydrogenotrophy |
+| o__Methanocellales | CO2-dependent hydrogenotrophy |
+| Methanoflorens stordalenmirensis | CO2-dependent hydrogenotrophy |
+| p__Candidatus Verstraetearchaeota | CH3-dependent hydrogenotrophy |
+
+As you can see, some of the taxonomic labels have rank-prefixes (e.g. 'p__' to indicate the rank of Phylum) and some do not. The difference is those that do can refer to all reference leaves that belong to that lineage while those that do not (e.g. *Methanoflorens stordalenmirensis*) can only refer to the leaves whose organism name match the taxonomic label. Additionally, to have even finer-grained control, you are able to use a sequence's accession ID instead of a taxonomic label*.
+
+
 ## Usage
