@@ -11,6 +11,7 @@ You will find all of our documentation for the current release below and in the 
     * [treesapp create](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP)
     * [treesapp purity](https://github.com/hallamlab/TreeSAPP/wiki/Testing-the-functional-purity-of-reference-packages)
     * [treesapp assign](https://github.com/hallamlab/TreeSAPP/wiki/Classifying-sequences-with-treesapp-assign)
+    * [treesapp colour](https://github.com/hallamlab/TreeSAPP/wiki/Automatically-colouring-trees)
     * [treesapp layer](https://github.com/hallamlab/TreeSAPP/wiki/Layering-annotations-onto-classifications)
     * [treesapp update](https://github.com/hallamlab/TreeSAPP/wiki/Updating-reference-packages)
 * **Tutorials**
