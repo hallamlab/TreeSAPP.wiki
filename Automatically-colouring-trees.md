@@ -8,7 +8,7 @@
 
 ***
 
-## Ingredients
+# Ingredients
 
 To use `treesapp colour` all you really need is one or more reference packages. If you want to see all that we have available, check out our [RefPkgs repository](https://github.com/hallamlab/RefPkgs). If nothing catches your eye there, you can easily create a new reference package using [treesapp create](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP).
 
@@ -22,7 +22,72 @@ If you'd like to create iTOL annotation files to visualize a property of the ref
 | Methanoflorens stordalenmirensis | CO2-dependent hydrogenotrophy |
 | p__Candidatus Verstraetearchaeota | CH3-dependent hydrogenotrophy |
 
-As you can see, some of the taxonomic labels have rank-prefixes (e.g. 'p__' to indicate the rank of Phylum) and some do not. The difference is those that do can refer to all reference leaves that belong to that lineage while those that do not (e.g. *Methanoflorens stordalenmirensis*) can only refer to the leaves whose organism name match the taxonomic label. Additionally, to have even finer-grained control, you are able to use a sequence's accession ID instead of a taxonomic label*.
+As you can see, some of the taxonomic labels have rank-prefixes (e.g. 'p__' to indicate the rank of Phylum) and some do not. The difference is those that do can refer to all reference leaves that belong to that lineage while those that do not (like '*Methanoflorens stordalenmirensis*') can only refer to the leaves whose organism name match the taxonomic label. Additionally, to have even finer-grained control, you are able to use a sequence's accession ID instead of a taxonomic label*.
 
+# Usage
 
-## Usage
+To print the help statement for `treesapp colour` use:
+
+```bash
+treesapp colour -h
+```
+
+The most basic usage only requires the path to one or more reference packages. If you used `git clone` to download TreeSAPP, it comes with several already available in `TreeSAPP/treesapp/data/`. We'll use the two reference packages `treesapp/data/McrA_build.pkl` and `treesapp/data/McrB_build.pkl` in the first few examples.
+
+## Colouring by taxonomy
+
+To create the iTOL annotation files for the McrA reference package, you can simply use the following command.
+```bash
+treesapp colour -r treesapp/data/McrA_build.pkl
+```
+
+By default, TreeSAPP uses the Python library [seaborn](http://seaborn.pydata.org/index.html) to create a colour palette using 'BrBG' for all of the unique taxonomic orders. The colour palette can be changed using the `-p/--palette` option.
+
+Suppose you want to colour multiple reference packages such that the taxa have the same colours in both annotation files. All you need to do is provide more reference package paths like so:
+
+```bash
+treesapp colour -r treesapp/data/McrA_build.pkl treesapp/data/McrB_build.pkl --rank_level class --palette viridis
+```
+
+Additionally, we changed the taxonomic rank to class, so all the unique class names will be coloured instead of the orders.
+
+In our example using two difference subunits of the enzyme methyl-coenzyme M-reductase (Mcr), most if not all of the same taxa will be present in both reference packages. However, that may not always be the case and you can control which taxa are included by selecting either the 'union' or 'intersection' between the two sets of unique taxa. This is controlled by the `-s/--taxa_set_operation` argument. 
+If we want only the taxonomic families to be coloured that are present in both reference packages we'd use the following command.
+
+```bash
+treesapp colour -r treesapp/data/McrA_build.pkl treesapp/data/McrB_build.pkl --rank_level family --taxa_set_operation i
+```
+
+Other useful options that can be used for removing taxa are:
+
+* `-m/--min_proportion` to skip annotating taxa that constitute a small part of the reference package
+* `-f/--filter` to prevent annotating taxonomic groups that you're not interested in
+* `--no_polyphyletic` to remove taxa that are present in polyphyletic clades
+
+## Colouring by phenotype
+
+To create the iTOl annotation files to visualize some property other than taxonomy, we'll need to use the table reference to before, `Mcr_taxonomy-phenotype_map.tsv`. This will allow `treesapp colour` to automatically assign phenotypes to all leaf nodes in the phylogeny that are descendents of a taxonomic lineage. Although, as mentioned before, you can assign single sequences a phenotype if needed.
+
+```bash
+treesapp colour -r treesapp/data/McrA_build.pkl --palette viridis --taxa_map Mcr_taxonomy-phenotype_map.tsv
+```
+
+Since we're assigning different metabolisms, we can tell `treesapp colour` to use 'Metabolism' for the output files with the argument `-n/--name`, and write the output files to our desktop with the command:
+
+```bash
+treesapp colour -r treesapp/data/McrA_build.pkl --palette viridis --taxa_map Mcr_taxonomy-phenotype_map.tsv --name Metabolism --output_dir ~/Desktop
+```
+
+Finally, not all sequences need to be annotated in this phenotypes table. It is often the case that some sequences or even large groups of organisms have yet to be characterized. And that's okay.
+
+# iTOL
+
+Now for the *very* easy part of loading the outputs into iTOL. You'll need to navigate to [iTOL](https://itol.embl.de/) and load the JPlace file generated by `treesapp assign`. You may as well add the labels file too. At that point you can just click-and-drag the outputs (`~/Desktop/McrA_Metabolism_colour_strip.txt` and `~/Desktop/McrA_Metabolism_colours_style.txt`) into the viewing window. Hopefully everything looks good!
+
+With iTOL, you are also able to visualize multiple different colour strips, so you could combine both a phenotype strip with a taxonomic strip like this:
+
+<p align="center">
+<img src="https://github.com/hallamlab/TreeSAPP/blob/dev/docs/colour_example.png" width="800px">
+</p>
+
+Let us know if you have any questions/comments/concerns in the issues feed!
