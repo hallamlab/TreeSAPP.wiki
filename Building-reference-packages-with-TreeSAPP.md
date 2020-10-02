@@ -11,11 +11,11 @@ This tutorial is meant for users who would like to analyze a gene family lacking
 # Table of Contents
 
 * [Ingredients](#ingredients)
-* [Reference sequences](#reference-sequences)
+* [Reference sequences](#step-1-reference-sequences)
   * [Alternative sources](#alternative-sources)
-* [Creating the reference package](#creating-the-reference-package)
+* [Creating the reference package](#step-2-creating-the-reference-package)
   * [Creating multiple versions](#creating-multiple-versions)
-* [Integration](#integration)
+* [Integration](#step-3-integration)
 
 # Ingredients
 
