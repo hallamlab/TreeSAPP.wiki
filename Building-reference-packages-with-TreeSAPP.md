@@ -94,7 +94,9 @@ $ treesapp create \
 --num_procs 8 --molecule prot
 ```
 
-Other options that some may find useful are `--profile`, `--guarantee`, `--accession2taxid`, `--fast`, and `--headless`.
+The `--similarity` argument specifies the proportional sequence similarity to cluster the input sequences at. This is very useful when the input fasta includes many sequences from closely related organisms. Using this option alone assumes that you've already clustered these sequences prior to running `treesapp create`. If this is not the case, users **must** include the `--cluster` flag for TreeSAPP to use [usearch](https://www.drive5.com/usearch/) for sequence clustering.
+
+Other options that some may find useful are `--profile`, `--guarantee`, `--accession2taxid`, `--fast`, `--min_taxonomic_rank`, and `--headless`.
 
 `--profile` can be used if you have a HMM that you want to use to extract domains from the input sequences.
 For example, maybe input sequences contain multiple different domains or multiple copies of the same domain.
@@ -123,6 +125,8 @@ These files can be downloaded from the NCBI's ftp site [here](https://ftp.ncbi.n
 We use prot.accession2taxid.
 Note: its only worthwhile if you have many hundreds or thousands of sequences in your input that need to be assigned a lineage.
 Otherwise it is probably faster to just wait for TreeSAPP to send queries to the Entrez database.
+
+The `--min_taxonomic_rank` argument specifies the minimum taxonomic rank a sequence's taxonomic lineage must be resolved to. For example, using `--min_taxonomic_rank g` will ensure that all sequences in the reference package have been annotated to the genus, species or strain taxonomic rank. This is useful for removing poorly annotated sequences, such as those from amplicon or metagenome studies and hastily uploaded without properly determining the closest relative.
 
 ## Creating multiple versions
 
