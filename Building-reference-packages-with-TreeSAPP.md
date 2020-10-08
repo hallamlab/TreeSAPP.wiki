@@ -27,7 +27,7 @@ This subcommand's workflow is visualized below:
 </p>
 
 As you can see `treesapp create` depends on several other open source software.
-Some of these are also dependencies of `treesapp assign` (HMMER, EPA-NG, BMGE) and several are not (FastTree, RAxML-NG, MAFFT, USEARCH, OD-Seq).
+Some of these are also dependencies of `treesapp assign` (HMMER, EPA-NG, BMGE) and several are not (FastTree, RAxML-NG, MAFFT, VSEARCH, OD-Seq).
 
 To promote transparency and reproducibility, TreeSAPP assumes that the sequences (either nucleotide or protein)
  are accessioned on the NCBI and therefore available through BioPython's Entrez API.
@@ -94,7 +94,7 @@ $ treesapp create \
 --num_procs 8 --molecule prot
 ```
 
-The `--similarity` argument specifies the proportional sequence similarity to cluster the input sequences at. This is very useful when the input fasta includes many sequences from closely related organisms. Using this option alone assumes that you've already clustered these sequences prior to running `treesapp create`. If this is not the case, users **must** include the `--cluster` flag for TreeSAPP to use [usearch](https://www.drive5.com/usearch/) for sequence clustering.
+The `--similarity` argument specifies the proportional sequence similarity to cluster the input sequences at. This is very useful when the input fasta includes many sequences from closely related organisms. Using this option alone assumes that you've already clustered these sequences prior to running `treesapp create`. If this is not the case, users **must** include the `--cluster` flag for TreeSAPP to use [vsearch](https://github.com/torognes/vsearch) for sequence clustering.
 
 Other options that some may find useful are `--profile`, `--guarantee`, `--accession2taxid`, `--fast`, `--min_taxonomic_rank`, and `--headless`.
 
