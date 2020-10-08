@@ -16,7 +16,18 @@ docker pull quay.io/hallamlab/treesapp
 docker run -itd quay.io/hallamlab/treesapp:latest
 ```
 
-To run a command, you'll use `docker exec $name treesapp` where '$name' refers to the container's unique name on the system. This name can be gathered by running `docker ps`.
+In most, if not all, cases you'll need to bind some part of your local system to make it accessible to the docker container. Otherwise, TreeSAPP will not be able to read the inputs you provide it or write the outputs to your local storage. You can get the gist of what is required from the official docker documentation on [adding bind mounts, volumes or memory filesystems](https://docs.docker.com/engine/reference/commandline/service_create/#add-bind-mounts-volumes-or-memory-filesystems).
+
+Here's what has worked for me so far. In this example I bounnd my `~/Desktop` directory to make it accessible to the docker container
+```
+docker run -t -i -d --mount type=bind,src=/home/cmorganl/Desktop,dst=/home/cmorganl/Desktop quay.io/hallamlab/treesapp:latest
+```
+
+To run a command, such as `treesapp`, you'll use `docker exec $name treesapp` where '$name' refers to the container's unique name on the system. This name can be gathered by running `docker ps`. In the following command I'm using `treesapp assign` to classify some sequences with up to four threads.
+
+```
+docker exec charming_benz treesapp assign -i /home/cmorganl/Desktop/input.fasta -o /home/cmorganl/Desktop/output_test/ -n 4
+```
 
 # Singularity
 If you're working in an HPC environment and don't have conda installed, we also have a 
