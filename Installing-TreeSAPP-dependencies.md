@@ -50,14 +50,14 @@ BMGE is used for selecting phylogenetically informative regions from multiple se
 ### EPA-NG
 EPA-NG is used for phylogenetic placement in TreeSAPP, the process of mapping query sequences onto branches of a reference tree. It can be installed using [conda](https://anaconda.org/bioconda/epa-ng), or from source by following the instructions [here](https://github.com/Pbdas/epa-ng#installation).
 
-**Recommended version**: 0.3.7
+**Recommended version**: >=0.3.7
 
 **Citation**: Barbera, P., Kozlov, A. M., Czech, L., Morel, B., & Stamatakis, A. (2018). EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences. Systematic Biology, 0(0), 291658. https://doi.org/10.1101/291658
 
 ### RAxML-NG
 RAxML-NG is the next generation of RAxML - the previous workhorse of TreeSAPP. It is used for inferring phylogenies and bootstrapping. The easiest method for [installing RAxML-NG](https://github.com/amkozlov/raxml-ng#installation-instructions) is by downloading a pre-compiled binary to somewhere in your environment's path. It can also be compiled and installed from source by following their instructions.
 
-**Recommended version**: 1.0.0
+**Recommended version**: >=1.0.0
 
 **Citation**: Kozlov, A. M., Darriba, D., Flouri, T., Morel, B., & Stamatakis, A. (2019). RAxML-NG: a fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. Bioinformatics, 35(21), 4453–4455. https://doi.org/10.1093/bioinformatics/btz305
 
@@ -86,21 +86,17 @@ by following the installation instructions at http://microbesonline.org/fasttree
  If not, here is the [MAFFT webpage](https://mafft.cbrc.jp/alignment/software/).
  Download and installation instructions are available from there.
 
-**Recommended version**: 7.407
+**Recommended version**: 7.471
 
 **Citation**: Katoh, K., & Standley, D. M. (2013). MAFFT multiple sequence alignment software version 7: Improvements in performance and usability.
  Molecular Biology and Evolution, 30(4), 772–780. https://doi.org/10.1093/molbev/mst010
 
-### USEARCH
- TreeSAPP uses USEARCH for clustering sequences while building reference packages.
- Fortunately, no application should require huge amounts of RAM so we can use the free, 32-bit version available at
- [Robert Edgar's USEARCH website](https://drive5.com/usearch/download.html).
- You will receive a compiled binary file for your distribution.
+### VSEARCH
+ TreeSAPP uses VSEARCH for clustering sequences while building and training reference packages.
 
-**Recommended version**: 11.0.667
+**Recommended version**: >=2.15.0
 
-**Citation**: Edgar, R. C. (2010). Search and clustering orders of magnitude faster than BLAST.
- Bioinformatics, 26(19), 2460–2461. https://doi.org/10.1093/bioinformatics/btq461
+**Citation**: Rognes, T., Flouri, T., Nichols, B., Quince, C., & Mahé, F. (2016). VSEARCH: A versatile open source tool for metagenomics. PeerJ, 2016(10), 1–22. https://doi.org/10.7717/peerj.2584
 
 ### OD-Seq
  OD-Seq is used for detecting mis-annotated or "outliers" in multiple sequence alignments when building new reference packages.
