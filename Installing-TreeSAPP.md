@@ -1,10 +1,13 @@
 # Conda
+
 TreeSAPP and most of its dependencies can be installed in its own environment using conda.
 
 ```bash
 conda create -n treesapp_cenv -c bioconda -c conda-forge treesapp
 conda activate treesapp_cenv
 ```
+**Note**: The latest TreeSAPP version requires RAxML-NG >=v1.0.0, which isn't yet available on conda ([#24745](https://github.com/bioconda/bioconda-recipes/pull/24745), [#24715](https://github.com/bioconda/bioconda-recipes/pull/24715)). It is best to either avoid installation with conda for now or uninstall raxml-ng from the conda environment and download a compiled binary from the [RAxML-NG GitHub page](https://github.com/amkozlov/raxml-ng#installation-instructions). Sorry for the inconvenience!
+
 If you plan on building your own reference packages with `treesapp create` and would like to use the '--outdet_align' flag to remove sequence outliers from the MSA, you will also need to install [OD-Seq](https://github.com/hallamlab/TreeSAPP/wiki/Installing-TreeSAPP-dependencies#od-seq). This option isn't required though!
 
 # Docker
