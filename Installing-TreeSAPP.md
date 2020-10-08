@@ -1,17 +1,24 @@
-### System requirements:
-
-TreeSAPP requires any Python versions 3.6, 3.7 and 3.8. Python 2.x isn't supported and never will be, sorry for any inconvenience.
-
-### Conda
+# Conda
 TreeSAPP and most of its dependencies can be installed in its own environment using conda.
 
 ```bash
 conda create -n treesapp_cenv -c bioconda -c conda-forge treesapp
 conda activate treesapp_cenv
 ```
-If you plan on building your own reference packages you will also require [USEARCH](https://www.drive5.com/usearch/) and [OD-Seq](https://github.com/hallamlab/TreeSAPP/wiki/Installing-TreeSAPP-dependencies#od-seq).
+If you plan on building your own reference packages with `treesapp create` and would like to use the '--outdet_align' flag to remove sequence outliers from the MSA, you will also need to install [OD-Seq](https://github.com/hallamlab/TreeSAPP/wiki/Installing-TreeSAPP-dependencies#od-seq). This option isn't required though!
 
-### Singularity
+# Docker
+
+We have a Docker container that's available for download from Quay.io
+
+```bash
+docker pull quay.io/hallamlab/treesapp
+docker run -itd quay.io/hallamlab/treesapp:latest
+```
+
+To run a command, you'll use `docker exec $name treesapp` where '$name' refers to the container's unique name on the system. This name can be gathered by running `docker ps`.
+
+# Singularity
 If you're working in an HPC environment and don't have conda installed, we also have a 
 [singularity](https://sylabs.io/guides/3.5/user-guide/) container available:
 ```bash
@@ -19,7 +26,7 @@ singularity pull library://cmorganl/default/treesapp
 singularity exec treesapp.sif treesapp
 ```
 
-### PyPI
+# PyPI
 The most recent version of TreeSAPP is hosted on the Python Package Index (PyPI) and can be installed using `pip install treesapp`.
  Alternatively you can install the latest development version of TreeSAPP locally with `git clone`.
  In either case we recommend installing within a virtual environment using the python package [`virtualenv`](https://virtualenv.pypa.io/en/latest/).
@@ -32,6 +39,10 @@ cd TreeSAPP/
 python setup.py sdist
 pip install dist/treesapp*.tar.gz
 ```
+
+## System requirements:
+
+TreeSAPP requires any Python versions 3.6, 3.7 and 3.8. Python 2.x isn't supported and never will be, sorry for any inconvenience.
 
 If you opted to install TreeSAPP either using `pip` or by cloning the development version from GitHub you will need to
 [install dependencies](https://github.com/hallamlab/TreeSAPP/wiki/Installing-TreeSAPP-dependencies) that you do not already
