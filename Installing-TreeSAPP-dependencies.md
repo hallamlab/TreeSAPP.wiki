@@ -92,11 +92,11 @@ by following the installation instructions at http://microbesonline.org/fasttree
  Molecular Biology and Evolution, 30(4), 772–780. https://doi.org/10.1093/molbev/mst010
 
 ### MMSeqs2
- TreeSAPP uses MMSeqs2, specifically the linclust algorithm, for clustering sequences while building and training reference packages.
+ TreeSAPP uses MMSeqs2, specifically the linclust algorithm, for clustering sequences while building and training reference packages. It can be installed by downloading a statically compiled binary, Homebrew or conda. Details are [here](https://github.com/soedinglab/MMseqs2#installation).
 
 **Recommended version**: >=12-113e3
 
-**Citation**: Steinegger M and Soeding J. Clustering huge protein sequence sets in linear time. Nature Communications, doi: 10.1038/s41467-018-04964-5 (2018).
+**Citation**: Steinegger, M., Söding, J. Clustering huge protein sequence sets in linear time. Nature Communications 9, 2542 (2018). https://doi.org/10.1038/s41467-018-04964-5
 
 ### OD-Seq
  OD-Seq is used for detecting mis-annotated or "outliers" in multiple sequence alignments when building new reference packages.
