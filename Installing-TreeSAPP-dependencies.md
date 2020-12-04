@@ -91,12 +91,12 @@ by following the installation instructions at http://microbesonline.org/fasttree
 **Citation**: Katoh, K., & Standley, D. M. (2013). MAFFT multiple sequence alignment software version 7: Improvements in performance and usability.
  Molecular Biology and Evolution, 30(4), 772–780. https://doi.org/10.1093/molbev/mst010
 
-### VSEARCH
- TreeSAPP uses VSEARCH for clustering sequences while building and training reference packages.
+### MMSeqs2
+ TreeSAPP uses MMSeqs2, specifically the linclust algorithm, for clustering sequences while building and training reference packages.
 
-**Recommended version**: >=2.15.0
+**Recommended version**: >=12-113e3
 
-**Citation**: Rognes, T., Flouri, T., Nichols, B., Quince, C., & Mahé, F. (2016). VSEARCH: A versatile open source tool for metagenomics. PeerJ, 2016(10), 1–22. https://doi.org/10.7717/peerj.2584
+**Citation**: Steinegger M and Soeding J. Clustering huge protein sequence sets in linear time. Nature Communications, doi: 10.1038/s41467-018-04964-5 (2018).
 
 ### OD-Seq
  OD-Seq is used for detecting mis-annotated or "outliers" in multiple sequence alignments when building new reference packages.
