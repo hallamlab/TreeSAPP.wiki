@@ -2,7 +2,7 @@
 
 Phylogenetic clustering can be a useful tool for delineating evolutionarily distinct sequences in a set of queries without a taxonomic framework.
 
-These methods have been used in the past for automatically estimating OTUs from both microbial 16S rRNA gene phylogenies<sup>[1](#notes)</sup> and concatenated marker gene trees <sup>[2](#notes)</sup>.
+These methods have been used in the past for automatically estimating OTUs from both microbial 16S rRNA gene phylogenies<sup>[1](#references)</sup> and concatenated marker gene trees <sup>[2](#references)</sup>.
 A commonality of these past methods is inference of a phylogeny that includes all query sequences, i.e. each query is a leaf node, then clustering the leaves of the tree by some phylogenetic distance threshold.
 
 Here, a similar process is taken to infer the primary set of clusters from the leaf nodes, but a secondary clustering step is used to break internal nodes into clusters as well.
@@ -29,7 +29,15 @@ __Note:__ the `treesapp phylotu` utility is currently in 'beta' development phas
 
 `treesapp phylotu` is meant to 1. paritition a phylogeny into clusters based on evolutionary distance and 2. assign query sequences that were placed onto that phylogeny into clusters.
 
-The process begins by calculating a distance threshold to separate the clusters, if one is not provided. 
+The process begins by calculating a distance threshold to separate the clusters, if one is not provided. This value is calculated from the 95th percentile of distances of monophyletic lineages.
+These distances are found by comparing leaves all-vs-all, finding the common ancestor between each leaf node pair, then if the common ancestor is monophyletic the distance from one leaf to another is calculated and collected.
+These distances can be controlled by changing the desired taxonomic rank for these clusters to reflect. For example, when species-level clusters are requested as a command-line argument, the distance threshold may be 0.1 and all nodes that are separated by less than 0.1 cumulative branch length distance would be grouped into a cluster. If this parameter were changed, to say family, the distance will increase, to 0.5 for example, and more nodes would be grouped into the family-level clusters.
+
+Next, `treesapp phylotu` uses the max-diameter min-cut partitioning algorithm published by Balaban *et al*. (2019) for partitioning the tree nodes into clusters <sup>[3](#references)</sup>.
+Briefly, the nodes in the phylogeny are traversed in post-order. If the distances of the children of a parent node sum to greater than the threshold, the child with the greater branch lengths are removed from the tree to form a cluster. If not, the parent node's distance is set to the sum of the distance to both children. The nodes are iterated over until all leaf nodes have been clustered.
+However, the result of this algorithm are clusters where a leaf is in every cluster. The nodes in these clusters are then mapped to their respective edge numbers.
+
+
 
 # Usage
 
