@@ -14,6 +14,7 @@ You will find all of our documentation for the current release below and in the 
     * [treesapp colour](https://github.com/hallamlab/TreeSAPP/wiki/Automatically-colouring-trees)
     * [treesapp layer](https://github.com/hallamlab/TreeSAPP/wiki/Layering-annotations-onto-classifications)
     * [treesapp update](https://github.com/hallamlab/TreeSAPP/wiki/Updating-reference-packages)
+    * [treesapp phylotu](https://github.com/hallamlab/TreeSAPP/wiki/Obtaining-phylogenetic-OTUs-via-tree-clustering)
 * **Tutorials**
   * [PmoA and AmoA](https://github.com/hallamlab/TreeSAPP/wiki/PmoA-&-AmoA-reference-package-tutorial)
 
