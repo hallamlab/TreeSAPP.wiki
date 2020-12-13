@@ -78,15 +78,25 @@ Miscellaneous options:
 
 ```
 
+There are two required arguments for `treesapp phylotu`:  
+1. __refpkg_path__: Path to a reference package .pkl. In future versions, just the name of the reference package will serve and TreeSAPP will look under the default reference package path in `treesapp/data/`.
+2. Either __jplace__ or __assign_output__: Paths to one or more .jplace files (these store the phylogenetic placement information) or paths to one or more `treesapp assign` output directories . These arguments are mutually exclusive, so be sure to only provide one!
+
+The optional arguments are:  
+1. __output__: Path to an output directory. In there, two files called `phylotu_matrix.tsv` and `phylotu_taxa.tsv` will be written. More on these later.
+2. __tax_rank__: A taxonomic rank. This rank (default being species) will be modelled by evolutionary distances in the reference package's phylogeny such that, under ideal circumstances, the query sequences in those clusters will all belong to the same taxon of the specified rank.
+3. __alpha__: An evolutionary distance that will be used to separate the different phylogenetic clusters. If no value is provided, this threshold will be estimated using the taxonomic rank, as explained above.
 
 
 # Outputs
 
 ## OTU table
 
-The resulting data can be handled similarly to OTUs derived from 16S rRNA gene amplicons.
+The file `phylotu_matrix.tsv` is a tab-delimited matrix with the OTU identifiers occupyting the row names and the sample names occupying the column names. The intersection is the number of times a sequence was observed to belong to the pOTU for that sample. These resulting data can be handled similarly to OTUs derived from 16S rRNA gene amplicons.
 
 ## Taxonomy
+
+The file `phylotu_taxa.tsv` holds a two-column, tab-delimited table mapping pOTUs to their taxonomic labels. These labels are derived from a naive LCA of all descendents in the tree. This value is less accurate than that of the taxonomic assignment for query sequences by `treesapp assign`, typically being more poorly resolved. But... it's there if you want it!
 
 # References
 
