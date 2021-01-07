@@ -47,10 +47,7 @@ The most recent version of TreeSAPP is hosted on the Python Package Index (PyPI)
 cd ~/bin
 virtualenv ~/bin/treesapp_venv
 source ~/bin/treesapp_venv/bin/activate
-git clone https://github.com/hallamlab/TreeSAPP.git
-cd TreeSAPP/
-python setup.py sdist
-pip install dist/treesapp*.tar.gz
+pip install treesapp
 ```
 
 ## System requirements:
