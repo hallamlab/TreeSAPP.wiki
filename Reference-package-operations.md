@@ -73,16 +73,23 @@ refpkg_code	P0001
 ts_version	0.9.5
 description	
 TreeSAPP has finished successfully.
-
 ```
 
 # Edit
 
 ## Description
 
-`treesapp package edit` is used to modify reference package attributes. If you've already used `treesapp create` to build a reference package, chances are you've already used this to change the `refpkg_code` attribute of your new reference package. 
+`treesapp package edit` is used to modify reference package attributes. If you've already used `treesapp create` to build a reference package, chances are you've already used this to change the `refpkg_code` attribute of your new reference package.
 
 ## Usage
+
+Unlike `view`, `edit` will only accept -- and therefore modify -- a single attribute. The edited reference package can be written to a new directory or overwrite the original reference package. __Warning__: the reference package will be named based on the 'prefix' attribute and the argument '--output' specifies a directory path. Therefore, writing to the same directory of the original reference package could have unintended consequences!
+
+To write a new reference package pickle for PuhA with it's 'description' attribute modified, you could use
+
+```
+treesapp package edit description 'Photosynthetic reaction center subunit H' -r Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl --output ~/Desktop/
+```
 
 # Rename
 
