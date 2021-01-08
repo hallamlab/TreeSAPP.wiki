@@ -14,6 +14,7 @@ With the command `treesapp package`, these become not just viewable but also mut
 * [View](#view)
 * [Edit](#edit)
 * [Rename](#rename)
+* [Feature requests](#new-features)
 
 # General usage
 
@@ -85,7 +86,7 @@ TreeSAPP has finished successfully.
 
 Unlike `view`, `edit` will only accept -- and therefore modify -- a single attribute. The edited reference package can be written to a new directory or overwrite the original reference package. __Warning__: the reference package will be named based on the 'prefix' attribute and the argument '--output' specifies a directory path. Therefore, writing to the same directory of the original reference package could have unintended consequences!
 
-To write a new reference package pickle for PuhA with it's 'description' attribute modified, you could use
+To write a new reference package pickle for PuhA with its 'description' attribute modified, you could use
 
 ```
 treesapp package edit description 'Photosynthetic reaction center subunit H' -r Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl --output ~/Desktop/
@@ -95,7 +96,19 @@ treesapp package edit description 'Photosynthetic reaction center subunit H' -r 
 
 ## Description
 
-`treesapp package rename` is a special reference package editing operation where multiple attributes are modified to match the new name (really, the 'prefix' attribute) of a reference package.
+`treesapp package rename` is a special reference package editing operation where multiple attributes are modified to match the new name (i.e. the 'prefix' attribute) of a reference package. This prefix attribute is used in multiple other data collections within a reference package, such as the phylogeny's leaf node names and profile HMM name, so converting them all with `treesapp package edit` could be tedious, if not problematic.
 
 ## Usage
+
+The `rename` subcommand requires the 'prefix' attribute to still be specified and it will not work otherwise. Beyond this, it's nearly identical in usage to `edit`.
+
+```
+treesapp package rename prefix Photo-R-C-S-H -r ~/Desktop/PuhA_build.pkl -o ~/Desktop/
+```
+
+This will create the new reference package pickle `~/Desktop/Photo-R-C-S-H_build.pkl`.
+
+## New features
+
+If you have other reference package operations that you'd like to see - create a new request in the [GitHub Issues](https://github.com/hallamlab/TreeSAPP/issues) tracker!
 
