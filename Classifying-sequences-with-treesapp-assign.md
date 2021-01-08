@@ -59,7 +59,7 @@ For a list of all available arguments use `treesapp assign -h`.
 
 In addition to the basics, we tend to also extract phylogenetically informative regions from multiple sequence alignments using BMGE with the flag `--trim_align` <sup>[6](#references)</sup>. This speeds up the phylogenetic placement stage without significantly harming classification performance.
 
-Another favourite of ours is jacking up the number of threads available to Prodigal (FASTA is split into chunks and Prodigal is ran in parallel), HMMER, and EPA-NG with `--num_procs`.
+Another well-used option is `--num_procs` to determine the number of threads available to Prodigal (FASTA is split into chunks and Prodigal is ran in parallel), HMMER, and EPA-NG.
 
 If you're not interested in using the reference packages provided in the GitHub version (maybe you've happened upon our [RefPkgs](https://github.com/hallamlab/RefPkgs) repository!) and you want to classify sequences using different ones, you can direct TreeSAPP to these with the argument `--refpkg_dir`. This transitions us nicely into the following section.
 
