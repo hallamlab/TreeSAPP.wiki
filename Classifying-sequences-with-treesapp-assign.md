@@ -22,12 +22,12 @@ TreeSAPP's gene-centric classification workflow assigns both a gene name and tax
 
 # Workflow description
 
-The classification workflow begins with conceptually translating open reading frames (ORFs) using Prodigal **[1]**.
-The protein ORFs are then queried against a set of profile hidden Markov models (HMMs) using `hmmsearch` from the HMMER suite **[2]**. Proteins that are deemed homologous are then divided into groups based on the regions they aligned to in the profile HMM and these groups are used in a profile alignment with `hmmalign` to generate a multiple sequence alignment with reference and query sequences. The evolutionary placement algorithm (EPA-NG) is used to insert the query sequences into the reference phylogeny **[3]**. Each placement, called a PQuery, is assigned a likelihood weight ratio, and distal and pendant length distances **[4]**. These are used for further filtering out non-homologous sequences.
+The classification workflow begins with conceptually translating open reading frames (ORFs) using Prodigal <sup>[1](#references)</sup>.
+The protein ORFs are then queried against a set of profile hidden Markov models (HMMs) using `hmmsearch` from the HMMER suite <sup>[2](#references)</sup>. Proteins that are deemed homologous are then divided into groups based on the regions they aligned to in the profile HMM and these groups are used in a profile alignment with `hmmalign` to generate a multiple sequence alignment with reference and query sequences. The evolutionary placement algorithm (EPA-NG) is used to insert the query sequences into the reference phylogeny <sup>[3](#references)</sup>. Each placement, called a PQuery, is assigned a likelihood weight ratio, and distal and pendant length distances <sup>[4](#references)</sup>. These are used for further filtering out non-homologous sequences.
 
 PQueries are assigned a taxonomic label based on the lowest common ancestor (LCA) of their descendents. Furthermore, a taxonomic rank is recommended by a linear model that models the correlation between taxonomic rank and phylogenetic distance. This is useful in situations where a PQuery is placed on an edge with few children such that the LCA is highly resolved but the phylogenetic distance between the query and ancestral reference state is large.
 
-Finally, classified sequences are written to a classification table and PQueries are concatenated into a single JPlace file for each reference package's classifications. The latter can be used for visualization with iTOL **[5]**.
+Finally, classified sequences are written to a classification table and PQueries are concatenated into a single JPlace file for each reference package's classifications. The latter can be used for visualization with iTOL <sup>[5](#references)</sup>.
 
 Here is a diagram of the workflow:
 
@@ -57,7 +57,7 @@ treesapp assign -i proteins.faa -o treesapp_output/ -m prot
 
 For a list of all available arguments use `treesapp assign -h`.
 
-In addition to the basics, we tend to also extract phylogenetically informative regions from multiple sequence alignments using BMGE with the flag `--trim_align` **[6]**. This speeds up the phylogenetic placement stage without significantly harming classification performance.
+In addition to the basics, we tend to also extract phylogenetically informative regions from multiple sequence alignments using BMGE with the flag `--trim_align` <sup>[6](#references)</sup>. This speeds up the phylogenetic placement stage without significantly harming classification performance.
 
 Another favourite of ours is jacking up the number of threads available to Prodigal (FASTA is split into chunks and Prodigal is ran in parallel), HMMER, and EPA-NG with `--num_procs`.
 
@@ -86,7 +86,7 @@ To analyze just the McrABG subunits (last three rows), you could include `-t Mcr
 
 `treesapp assign` is also capable of assigning FPKM abundance values to classified sequences when the `--fpkm` flag is invoked. At least one FASTQ file is also required (using the `-r` argument) and a second if the reads are paired end and not interleaved (path provided to `-2`). The `--pairing` option is used to specify whether the library is paired-end ('pe') or single-end ('se').
 
-BWA is used to index the classified nucleotide ORF sequences then map reads to this index **[7]**. [`samsum`](https://github.com/hallamlab/samsum), a Python package dependency, parses the SAM file written and calculates FPKM values of each ORF.
+BWA is used to index the classified nucleotide ORF sequences then map reads to this index <sup>[7](#references)</sup>. [`samsum`](https://github.com/hallamlab/samsum), a Python package dependency, parses the SAM file written and calculates FPKM values of each ORF.
 
 This routine is only available if a genome was provided and Prodigal was ran - we cannot map DNA reads to protein sequences.
 
@@ -129,16 +129,16 @@ Once you are viewing the phylogeny you should toggle on the "Phylogenetic Placem
 
 # References
 
-**[1]** Hyatt, D., Chen, G.-L., Locascio, P. F., Land, M. L., Larimer, F. W., & Hauser, L. J. (2010). Prodigal: prokaryotic gene recognition and translation initiation site identification. BMC Bioinformatics, 11, 119. https://doi.org/10.1186/1471-2105-11-119
+1. Hyatt, D., Chen, G.-L., Locascio, P. F., Land, M. L., Larimer, F. W., & Hauser, L. J. (2010). Prodigal: prokaryotic gene recognition and translation initiation site identification. BMC Bioinformatics, 11, 119. https://doi.org/10.1186/1471-2105-11-119
 
-**[2]** Eddy, S. R. (1998). Profile hidden Markov models. Bioinformatics (Oxford, England), 14(9), 755–763. https://doi.org/btb114
+2. Eddy, S. R. (1998). Profile hidden Markov models. Bioinformatics (Oxford, England), 14(9), 755–763. https://doi.org/btb114
 
-**[3]** Barbera, P., Kozlov, A. M., Czech, L., Morel, B., & Stamatakis, A. (2018). EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences. Systematic Biology, 0(0), 291658. https://doi.org/10.1101/291658
+3. Barbera, P., Kozlov, A. M., Czech, L., Morel, B., & Stamatakis, A. (2018). EPA-ng: Massively Parallel Evolutionary Placement of Genetic Sequences. Systematic Biology, 0(0), 291658. https://doi.org/10.1101/291658
 
-**[4]** Matsen, F. A., Hoffman, N. G., Gallagher, A., & Stamatakis, A. (2012). A format for phylogenetic placements. PLoS ONE, 7(2), 1–4. https://doi.org/10.1371/journal.pone.0031009
+4. Matsen, F. A., Hoffman, N. G., Gallagher, A., & Stamatakis, A. (2012). A format for phylogenetic placements. PLoS ONE, 7(2), 1–4. https://doi.org/10.1371/journal.pone.0031009
 
-**[5]** Letunic, I., & Bork, P. (2019). Interactive Tree Of Life (iTOL) v4: recent updates and new developments. Nucleic Acids Research, 47(W1), W256–W259. https://doi.org/10.1093/nar/gkz239
+5. Letunic, I., & Bork, P. (2019). Interactive Tree Of Life (iTOL) v4: recent updates and new developments. Nucleic Acids Research, 47(W1), W256–W259. https://doi.org/10.1093/nar/gkz239
 
-**[6]** Criscuolo, A., & Gribaldo, S. (2010). BMGE (Block Mapping and Gathering with Entropy): A new software for selection of phylogenetic informative regions from multiple sequence alignments. BMC Evolutionary Biology, 10(1). https://doi.org/10.1186/1471-2148-10-210
+6. Criscuolo, A., & Gribaldo, S. (2010). BMGE (Block Mapping and Gathering with Entropy): A new software for selection of phylogenetic informative regions from multiple sequence alignments. BMC Evolutionary Biology, 10(1). https://doi.org/10.1186/1471-2148-10-210
 
-**[7]** Li, H. (2013). Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. ArXiv Preprint ArXiv, 00(00), 3. https://doi.org/arXiv:1303.3997
+7. Li, H. (2013). Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. ArXiv Preprint ArXiv, 00(00), 3. https://doi.org/arXiv:1303.3997
