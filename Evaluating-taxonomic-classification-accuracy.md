@@ -1,6 +1,8 @@
 # Overview
 
-Clade exclusion analysis is a method for evaluating a software's taxonomic classification performance <sup>[1,2](#references)</sup>. The goal of it is to simulate scenarios where the reference database does not adequately reflect the full diversity of a sample. By starting with a database that at first represents the query sequences, it proceeds by iteratively removing cohesive taxonomic groups (i.e. a clade) from the reference database, classifying query sequences belonging to these clades, then replacing them before carrying on to the next one. These clades often represent not just different taxa of the same rank, but also taxa of different rank. Therefore, clade exclusion analysis allows one to approximate expected classification performances with real data in a controlled experiment.
+Clade exclusion analysis is a method for evaluating a software's taxonomic classification performance <sup>[1,2](#references)</sup>. The goal of it is to simulate scenarios where the reference database does not adequately reflect the full diversity of a sample, or a set of query sequences. By starting with a database that at first represents the query sequences, it proceeds by iteratively removing cohesive taxonomic groups (i.e. a clade) from the reference database, classifying query sequences belonging to these clades, then replacing them before carrying on to the next one. These clades often represent not just different taxa of the same rank, but also taxa of different rank. Therefore, clade exclusion analysis allows one to approximate expected classification performances with real community data, where queries vary in relation to the database, in a controlled experiment.
+
+The TreeSAPP command `treesapp evaluate` uses clade exclusion analysis to estimate a reference package's taxonomic classification performance for any taxonomic rank. It is useful to know this once you're created a new reference package and before you use `treesapp assign`.
 
 **Supported versions >=0.9.0**
 
@@ -8,16 +10,15 @@ Clade exclusion analysis is a method for evaluating a software's taxonomic class
 
 # Table of Contents
 
-* [Workflow description](#workflow-description)
 * [Usage](#usage)
+* [Workflow description](#workflow-description)
 * [Outputs](#outputs)
 * [References](#references)
 
-# Workflow description
-
 # Usage
 
-Here is the command-line usage and options:
+Here is the command-line usage and options, printed to the console by `treesapp evaluate -h`:
+
 ```
 usage: treesapp evaluate [-v] [-h] -i INPUT [-o OUTPUT] [--delete]
                          [--trim_align] [-w MIN_SEQ_LENGTH]
@@ -84,6 +85,21 @@ Miscellaneous options:
                         The number of CPU threads or parallel processes to use
                         in various pipeline steps [DEFAULT = 2]
 ```
+
+Summary of important arguments:
+
+* `-i/--fastx_input` is a fasta file containing query sequences. It's best to use a set of queries with a broad taxonomic range, unless you're scope is small and focused on a particular taxon. Using the same fasta file provided to `treesapp create` is ideal.
+* `-r/--refpkg_path` is the path to the reference package .pkl file.
+* `--taxonomic_ranks` dictates what ranks are evaluated. By default this is just 'class' and 'species', to approximate performance at both ends of the spectrum.
+* `-l/--length` can be used to estimate the classification performance of sequences that are randomly trimmed to a specific length. For instance, if you plan on classifying ORFs predicted from unassembled or merged Illumina reads, you should probably estimate the performance of query sequences truncated to 50 to ~200 characters (150 bp and 300 bp merged paired-end reads, respectively).
+* `--fresh` will trigger TreeSAPP to recreate the phylogeny for every round of clade exclusion analysis, instead of pruning the leaf nodes from the tree representing excluded clades. This will require significantly more time to complete and is generally not recommended.
+* `-a/--accession2lin` refers to a tab-separated value file with a one-to-one mapping between a query sequence's accession and its taxonomic lineage. This file is automatically created by `treesapp create`, but may be deleted if the `--delete` flag was invoked.
+
+# Workflow description
+
+`treesapp evaluate` begins by collecting the taxonomic lineage information for all query sequences.
+
+Taxonomic rank is used here as a proxy for evolutionary divergance, or an approximation of how related the query sequences are to the reference database. If you're interested in knowing how `treesapp assign` performs when the query sequences are distantly related to the reference package, as would be the case when classifying query sequences from an understudied environment, then use 'class' or 'order'. If you're just interested in knowing the performance when the queries are well represented by the reference package, use 'species'.
 
 # Outputs
 
