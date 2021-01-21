@@ -10,6 +10,7 @@ You will find all of our documentation for the current release below and in the 
 * **Usage**
     * [treesapp create](https://github.com/hallamlab/TreeSAPP/wiki/Building-reference-packages-with-TreeSAPP)
     * [treesapp purity](https://github.com/hallamlab/TreeSAPP/wiki/Testing-the-functional-purity-of-reference-packages)
+    * [treesapp evaluate](https://github.com/hallamlab/TreeSAPP/wiki/Evaluating-taxonomic-classification-accuracy)
     * [treesapp assign](https://github.com/hallamlab/TreeSAPP/wiki/Classifying-sequences-with-treesapp-assign)
     * [treesapp colour](https://github.com/hallamlab/TreeSAPP/wiki/Automatically-colouring-trees)
     * [treesapp layer](https://github.com/hallamlab/TreeSAPP/wiki/Layering-annotations-onto-classifications)
@@ -21,7 +22,6 @@ You will find all of our documentation for the current release below and in the 
 
 ### Yet to come
 * [Interpreting `treesapp assign` results]()
-* [Evaluating classification accuracy with `treesapp evaluate`]()
 * [Calculating relative abundance with `treesapp abundance`]() 
 
 Don't see what you're looking for? Create an issue using the GitHub issue tracker.
