@@ -95,13 +95,26 @@ Summary of important arguments:
 * `--fresh` will trigger TreeSAPP to recreate the phylogeny for every round of clade exclusion analysis, instead of pruning the leaf nodes from the tree representing excluded clades. This will require significantly more time to complete and is generally not recommended.
 * `-a/--accession2lin` refers to a tab-separated value file with a one-to-one mapping between a query sequence's accession and its taxonomic lineage. This file is automatically created by `treesapp create`, but may be deleted if the `--delete` flag was invoked.
 
+`treesapp evaluate` can be ran iteratively, such that if you first ran it with `--taxonomic_ranks class` you would be able to later re-run with `--taxonomic_ranks genus species` and the results would be retabulated for class, genus and species - no need to start over again! That is, unless you included either the `--overwrite` or `--delete` flags...
+
 # Workflow description
 
-`treesapp evaluate` begins by collecting the taxonomic lineage information for all query sequences.
+`treesapp evaluate` begins by collecting the taxonomic lineage information for all query sequences. This can be effectively skipped by providing the `accession2lin` table.
 
-Taxonomic rank is used here as a proxy for evolutionary divergance, or an approximation of how related the query sequences are to the reference database. If you're interested in knowing how `treesapp assign` performs when the query sequences are distantly related to the reference package, as would be the case when classifying query sequences from an understudied environment, then use 'class' or 'order'. If you're just interested in knowing the performance when the queries are well represented by the reference package, use 'species'.
+Once the taxonomic lineages are known, the next step determines the set of query sequences that are to be used to evaluate the reference package at each taxonomic rank specified. Not every taxon can be used as often times a taxon will only be represented by one child taxon (e.g. _Methylosarcina barkeri_ is the only species representing the genus _Methylosarcina_). In these cases, if the child taxon is removed, the optimal taxonomic classification will not represent a genus-level relationship, but potentially family or even more distant. These taxa are skipped to avoid misrepresenting the relationship between accuracy and taxonomic rank.
+
+Something to note: taxonomic rank is used here as a proxy for evolutionary divergance, or an approximation of how related the query sequences are to the reference database. If you're interested in knowing how `treesapp assign` performs when the query sequences are distantly related to the reference package, as would be the case when classifying query sequences from an understudied environment, then use 'class' or 'order'. If you're just interested in knowing the performance when the queries are well represented by the reference package, use 'species'.
+
+With the sequences that are to be used for evaluating the reference package clade-exclusion analysis begins. Briefly, a new reference package is created without the reference sequences belonging to a taxon. Query sequences that belong to this taxon are then classified with the new reference package and the taxonomic labels assigned to the query sequences are saved before moving on to the next taxon. 
+
+After exhaustively performing clade exclusion analysis for all taxa of all ranks the classifications are analysed. Here, the distance from the optimal taxonomic assignment are calculated by comparing the assigned label to the taxa that were in the reference package used for classification. For example, if a taxon ('__') was assigned the label '__' and the closest relative was '__' the distance would be 2.
 
 # Outputs
+
+Three files summarizing the clade-exclusion analysis results can be found in the `final_ouputs/` directory:
+* accuracy.tsv: Honestly, not super useful. Provides the percentage of sequences that were correctly classified at each taxonomic rank. For instance, if the percentage at Phylum was 99.8, that would mean that if the taxonomic labels were truncated to the rank of phylum, 99.8% of these labels would be correct.
+* clade_exclusion_performance.tsv: Summarises the number of sequences that were correctly assigned within a taxonomic distance, as well as the sequences that were over- (towards species) and under-classified (towards Root). The taxonomic distance controls the acceptable error. A distance of seven includes all query sequences where as a distance of two includes only the sequences that were classified within two ranks of the perfect taxonomic classification.
+* taxonomic_recall.tsv: Provides the recall for each taxon. Columns are 'Rank', 'Taxon' and 'Recall'.
 
 # References
 
