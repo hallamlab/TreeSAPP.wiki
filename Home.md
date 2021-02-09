@@ -16,13 +16,13 @@ You will find all of our documentation for the current release below and in the 
     * [treesapp layer](https://github.com/hallamlab/TreeSAPP/wiki/Layering-annotations-onto-classifications)
     * [treesapp update](https://github.com/hallamlab/TreeSAPP/wiki/Updating-reference-packages)
     * [treesapp phylotu](https://github.com/hallamlab/TreeSAPP/wiki/Obtaining-phylogenetic-OTUs-via-tree-clustering)
+    * [treesapp abundance](https://github.com/hallamlab/TreeSAPP/wiki/Calculating-relative-abundance-with-treesapp-abundance)
     * [treesapp package](https://github.com/hallamlab/TreeSAPP/wiki/Reference-package-operations)
 * **Tutorials**
   * [PmoA and AmoA](https://github.com/hallamlab/TreeSAPP/wiki/PmoA-&-AmoA-reference-package-tutorial)
 
 ### Yet to come
 * [Interpreting `treesapp assign` results]()
-* [Calculating relative abundance with `treesapp abundance`]() 
 
 Don't see what you're looking for? Create an issue using the GitHub issue tracker.
 
