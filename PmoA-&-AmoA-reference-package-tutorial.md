@@ -60,7 +60,7 @@ To speed things along we'll be using FastTree to infer the phylogeny and will sk
 To remove potential redundant sequences, we'll cluster the candidate reference sequences at 97% similarity using the argument `--similarity/-p`. When clustering the candidate sequences TreeSAPP would normally ask which sequence to use for the representative of the cluster. This can be handy in cases when some sequences are better annotated and/or are especially important. To speed things up even more the flag `--headless` will prevent these requests. This command will take ~2 minutes to complete.
 
 ```bash
-cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa >XmoA_seed.faa  # Create the input FASTA file
+cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa arCOG08676_EggNOGv5.faa >XmoA_seed.faa  # Create the input FASTA file
 singularity exec treesapp.sif treesapp create \
 --fast --headless --overwrite --cluster --trim_align -n 4 -m prot -p 0.97 \
 --fastx_input XmoA_seed.faa \
