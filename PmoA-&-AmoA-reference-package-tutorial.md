@@ -116,7 +116,7 @@ The important bit of the output should look like this:
 Summarizing assignments for reference package XmoA
 Ortholog	Hits	Leaves	Tree-coverage	Description
 --------------------------------------------------------------------------------
-TIGR03080	3	3	7.3	methane monooxygenase/ammonia monooxygenase, subunit A
+TIGR03080	3	4	11.1	methane monooxygenase/ammonia monooxygenase, subunit A
 ```
 
 From this summary it appears that the reference package classified three homologous sequences that were placed at leaf nodes in the tree (i.e. they're closely related) and the sequences were all from the family TIGR03080, also known as 'methane monooxygenase/ammonia monooxygenase, subunit A'. In all, we're probably good to proceed!
@@ -175,7 +175,7 @@ A description of each of the fields can be found under the [`treesapp assign` do
 
 # Update the reference package with new sequences
 
-The XmoA_seed reference package was pretty small with just 33 sequences (information was retrieved using `treesapp package view num_seqs -r XmoA_seed/final_outputs/XmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
+The XmoA_seed reference package was pretty small with just 36 sequences (information was retrieved using `treesapp package view num_seqs -r XmoA_seed/final_outputs/XmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
 
 You have already seen many of these flags and arguments before and they're used again here just to remind TreeSAPP that we want results fast. A couple of new ones are used though.  
 `treesapp update` relies on the outputs produced by `treesapp assign`, it won't take just any old FASTA file. So we'll guide it to the relevant output directory with `--treesapp_output p_amoA_FunGene9.5_isolates_assign/`. From there it will figure out what sequences were classified and what their assigned lineages were.  
@@ -191,7 +191,7 @@ singularity exec treesapp.sif treesapp update \
 --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
-Alright, it looks like 19 new sequences were introduced to the reference package, bringing the total to 52 sequences! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
+Alright, it looks like 27 new sequences were introduced to the reference package, bringing the total to 63 sequences! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
 
 # Annotate clades
 
@@ -225,9 +225,24 @@ Perhaps when you're done annotating enough clades your phylogeny will look somet
 
 
 <p align="center">
-<img src="https://github.com/hallamlab/TreeSAPP/blob/ng-update/docs/XmoA_tutorial_iTOL_colours.png" width="800px">
+<img src="https://github.com/hallamlab/TreeSAPP/blob/master/docs/XmoA_tutorial_iTOL_colours.png" width="800px">
 </p>
 
+## Persistent taxonomic annotation
+
+While the manual annotation method above is useful for curating a single reference package, it is time-consuming and does not scale to larger phylogenies. Additionally, the annotations that iTOL generates are only suitable for that phylogeny alone; it will not be map to other iterations of the same reference package as the phylogeny's topology will almost certainly change. Therefore, we've developed a method for mapping taxa (all the way from domain to individual sequence identifiers) to clade-specific annotations.
+
+More details on this method are available [here](https://github.com/hallamlab/TreeSAPP/wiki/Automatically-colouring-trees#colouring-by-taxonomy) but for this tutorial you can use the [annotations](https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/XmoA_taxonomy-phenotype_map.tsv) already created for the XmoA reference package. Creating your own involves scouring the literature to identify the phenotypes associated with each organism or taxon.
+
+To create a file compatible with iTOL you will need to convert the taxonomy-phenotype mapping file with `treesapp colour`, like so:
+```
+singularity exec treesapp.sif treesapp colour \
+-r XmoA_FunGene_update/final_outputs/XmoA_build.pkl \
+-n Function \
+--taxa_map XmoA_taxonomy-phenotype_map.tsv
+```
+
+The two files -- XmoA_Function_colours_style.txt and XmoA_Function_colour_strip.txt -- can be used to bring colour to the JPlace file in iTOL and also be used for adding phenotype-level annotations to the classification table with `treesapp layer`.
 
 ## Reclassify and layer annotations onto classification table
 
@@ -245,7 +260,7 @@ With the clade colours file in the tutorial directory, it is now simple to assig
 
 ```bash
 singularity exec treesapp.sif treesapp layer \
---colours_style XmoA_function.txt \
+--colours_style XmoA_Function_colours_style.txt \
 --refpkg_dir XmoA_FunGene_update/final_outputs/ \
 --treesapp_output p_amoA_FunGene9.5_isolates_update_assign/
 ```
@@ -253,17 +268,15 @@ singularity exec treesapp.sif treesapp layer \
 The output of this command is `p_amoA_FunGene9.5_isolates_update_assign/final_outputs/extra_annotated_marker_contig_map.tsv`. It is identical to the original marker_contig_map.tsv file, but contains an extra column for the functional annotations:
 
 ```
-Sample	Query	Marker	Length	Taxonomy	Confident_Taxonomy	Abundance	iNode	LWR	EvoDist	Distances	function
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	BAH22830  coded_by=1142..1954,organism=Methylococcaceae bacterium ET-SHO,definition=methane monooxygenase protein A1	XmoA	241	r__Root; d__Bacteria; p__Proteobacteria; c__Gammaproteobacteria; o__Methylococcales; f__Methylococcaceae	r__Root; d__Bacteria; p__Proteobacteria; c__Gammaproteobacteria; o__Methylococcales; f__Methylococcaceae	1.0	25	1.00.0	0.0,0.0,0.0	EmoA
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	AAB53437  coded_by=1289..2113,organism=Nitrosospira sp. NpAV,definition=ammonia monooxygenase 3 subunit A	XmoA	242	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira lacus	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira lacus	1.0	33	1.0	0.01	0.01,0.0,0.0	PxmA
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	AAB38709  coded_by=36..860,organism=Nitrosospira briensis,definition=ammonia-monooxygenase subunit A	XmoA	242	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	1.0	34	1.0	0.01	0.002,0.008,0.0	PxmA
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	XmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira sp. Wyke8	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira sp. Wyke8	1.0	44	0.977263625	0.0	0.0,0.0,0.0	PxmA
+Sample	Query	Marker	Start_pos	End_pos	Taxonomy	Abundance	iNode	E-value	LWR	EvoDist	Distances	Function
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	AJM93357  coded_by=complement(1690227..1690877),organism=Candidatus Nitrosopumilus piranensis,definition=ammonia monooxygenase, subunit A	XmoA	1	215	r__Root; d__Archaea; p__Thaumarchaeota	1.0	0	1.5e-59	0.9206608496	0.0001	0.0,0.0001,0.0	AmoA_AOA
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	EPA04544  coded_by=25635..26162,organism=Candidatus Nitrosoarchaeum limnia BG20,definition=hypothetical protein	XmoA	1	174	r__Root; d__Archaea; p__Thaumarchaeota	1.0	4	4.4e-48	1.0	0.0002	0.0001,0.0001,0.0	AmoA_AOA
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	AHZ90671  coded_by=<1..>587,organism=Nitrosotalea sp. Nd2,definition=ammonia monooxygenase subunit A	XmoA	1	195	r__Root; d__Archaea; p__Thaumarchaeota	1.0	7	1.4e-56	1.0	0.0002	0.0001,0.0001,0.0	AmoA_AOA
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABY77592  coded_by=<1..>603,organism=Candidatus Nitrososphaera gargensis,definition=putative ammonia monooxygenase subunit A	XmoA	1	201	r__Root; d__Archaea; p__Thaumarchaeota; c__Nitrososphaeria; o__Nitrososphaerales; f__Nitrososphaeraceae; g__Nitrososphaera; s__Candidatus Nitrososphaera gargensis	1.0	11	1.1e-63	1.0	0.0002	0.0001,0.0001,0.0	AmoA_AOA
 ```
 
 # Final words
 
-- There is an important clade missing from the XmoA reference package: The ammonia-oxidizing Archaea (AOA)<sup>[4](#references)</sup>.  
-These are present in the FunGene sequences but were not classified by the initial `treesapp assign` command because they are too different from the reference sequences in the seed. Repeating `treesapp assign` and `treesapp update` with the updated reference package would include them.
 - If you plan on creating new reference packages please consider contributing to our [reference package repository](https://github.com/hallamlab/RefPkgs).
 
 # References
