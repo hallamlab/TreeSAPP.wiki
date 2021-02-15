@@ -5,7 +5,7 @@ In this tutorial we will cover most of the available modules in TreeSAPP<sup>[1]
 
 The protein family we'll be focusing on is that of the copper-containing membrane-bound monooxygenases<sup>[2](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and we'll be building a reference package for the alpha subunits of these enzymes called XmoA.
 
-**Supported version(s) ==0.8.7** or the accompanying singularity container.
+**Supported version(s) >=0.10.1**.
 
 ***
 
@@ -28,7 +28,7 @@ The protein family we'll be focusing on is that of the copper-containing membran
 
 # Prerequisites
 
-The tutorial relies on a `singularity` container with a specific version of TreeSAPP installed (0.8.7). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
+The tutorial relies on a `singularity` or `docker` container with a specific version of TreeSAPP installed (0.10.1). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
 
 Running the tutorial will require approximately 1 Gb of disk space.
 
@@ -40,29 +40,12 @@ mkdir ts_tutorial; cd ts_tutorial/
 Pull the singularity file (if you haven't already) then copy it to this directory and check its version.
 
 ```bash
-singularity pull --arch amd64 library://cmorganl/default/treesapp:dev-0.8.7
-mv treesapp_dev-0.8.7.sif treesapp.sif
+singularity pull --arch amd64 library://cmorganl/default/treesapp:0.10.1
+mv treesapp_0.10.1.sif treesapp.sif
 singularity exec treesapp.sif treesapp info
 ```
 
-Next, download the fasta files we'll be using to create and update our XmoA reference package.
-
-```bash
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/TIGR03080.faa
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/ENOG5028JPK_EggNOGv5.faa
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/p_amoA_FunGene9.5_isolates_C65S300_uclust99.faa
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/uniprot-AmoA.fasta
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/uniprot-EmoA.fasta
-wget https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Nitrogen_metabolism/Nitrification/XmoA/uniprot-PxmA.fasta
-```
-
-There are some additional files that we'll use to evaluate the quality of the final reference package as well.
-Download these from the TreeSAPP repository.
-
-```bash
-wget https://raw.githubusercontent.com/hallamlab/TreeSAPP/master/dev_utils/TIGRFAM_seed_named.faa
-wget https://raw.githubusercontent.com/hallamlab/TreeSAPP/master/dev_utils/TIGRFAM_info.tsv
-```
+Next, we need to download the fasta files we'll be using to create, update and evaluate our XmoA reference package. They are listed in the file [docs/xmoa_file_list.txt](https://github.com/hallamlab/TreeSAPP/blob/master/docs/xmoa_file_list.txt), so download this to your current working directory and run `wget -i xmoa_file_list.txt`.
 
 # Create a reference package
 
@@ -73,13 +56,13 @@ When building reference packages, it is always best to start with sequences that
 Fortunately for us, there are plenty of sources for curated PmoA & AmoA sequences. These were downloaded from [TIGRFAM](http://tigrfams.jcvi.org/cgi-bin/index.cgi), [EggNOG v5.0](http://eggnog5.embl.de/#/app/home), and [FunGene](http://fungene.cme.msu.edu/).
 For now we'll just use the TIGRFAM seed sequences and EggNOG sequences as these are best curated. Let's call this our seed reference package. There are 72 sequences in these fasta files (confirmed with `grep -c "^>" *faa`).
 
-To speed things along we'll be using FastTree to infer the phylogeny and will skip bootstrapping with `--fast --bootstraps 0`.
+To speed things along we'll be using FastTree to infer the phylogeny and will skip bootstrapping with `--fast`.
 To remove potential redundant sequences, we'll cluster the candidate reference sequences at 97% similarity using the argument `--similarity/-p`. When clustering the candidate sequences TreeSAPP would normally ask which sequence to use for the representative of the cluster. This can be handy in cases when some sequences are better annotated and/or are especially important. To speed things up even more the flag `--headless` will prevent these requests. This command will take ~2 minutes to complete.
 
 ```bash
 cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa >XmoA_seed.faa  # Create the input FASTA file
 singularity exec treesapp.sif treesapp create \
---fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot -p 0.97 \
+--fast --headless --overwrite --cluster --trim_align -n 4 -m prot -p 0.97 \
 --fastx_input XmoA_seed.faa \
 -c XmoA \
 --output XmoA_seed
@@ -178,32 +161,21 @@ There were 74 sequences classified, 34 of which were placed on the clade represe
 ## Classification table
 
 The classification table contains detailed information corresponding to each classified query sequence.
-It is a tab-delimited table that can be read by a variety of tools. I tend to do all of my downstream analyses in R and in this case it is trivial to import and begin visualizing different components of the classifications, and it would be similarly easy to use Python with its rich suite of data visualization libraries too.
+It is a tab-delimited table that can be read by a variety of tools. I tend to analyze most data in R and so the classification table was designed to be compatible with the tidyverse's extensive toolset. Likewise, it should be similarly easy to use Python to analyze these data with its rich suite of visualization libraries, e.g., `plotly` and `matplotlib`.
 
 Here are the first few lines from `p_amoA_FunGene9.5_isolates_assign/final_outputs/marker_contig_map.tsv`:
 ```
-Sample	Query	Marker	Length	Taxonomy	Confident_Taxonomy	Abundance	iNode	LWR	EvoDist	Distances
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69919  coded_by=<1..>626,organism=Nitrosospira sp. GS832,definition=ammonia monooxygenase subunit A	XmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira briensis	1.0	2	1.0	0.006	0.0,0.006,0.0
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABB69922  coded_by=<1..>626,organism=Nitrosospira sp. NIJS16,definition=ammonia monooxygenase subunit A	XmoA	189	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira; s__Nitrosospira multiformis	1.0	3	1.0	0.03	0.012,0.018,0.0
-p_amoA_FunGene9.5_isolates_C65S300_uclust99	ABM54175  coded_by=<1..>725,organism=Nitrosospira sp. Wyke8,definition=AmoA	XmoA	234	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosospira	1.0	5	0.3498758655	0.044	0.006,0.006,0.032
+Sample	Query	Marker	Start_pos	End_pos	Taxonomy	Abundance	iNode	E-value	LWR	EvoDist	Distances
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	AAL86638  coded_by=1..825,organism=Nitrosomonas sp. JL21,definition=ammonia monooxygenase subunit A	XmoA	4	251	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae; g__Nitrosomonas; s__Nitrosomonas sp. Is79A3	1.0	13	1.4e-114	0.9234534156	0.0404	0.0227,0.0177,0.0
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	AAG60667  coded_by=824..1645,organism=Nitrosomonas cryotolerans ATCC 49181,definition=ammonia monooxygenase subunit A	XmoA	4	251	r__Root; d__Bacteria; p__Proteobacteria; c__Betaproteobacteria; o__Nitrosomonadales; f__Nitrosomonadaceae	1.0	16	3.7e-114	1.0	0.1305	0.0128,0.0205,0.0972
+p_amoA_FunGene9.5_isolates_C65S300_uclust99	BAH22839  coded_by=2160..2948,organism=Methylococcaceae bacterium ET-HIRO,definition=methane monooxygenase protein A2	XmoA	2	253	r__Root	1.0	61	7.1e-104	1.0	1.3677	0.083,0.5314,0.7534
 ```
 
-Here are the fields and a brief description of each:
-* **Sample** is the prefix of the FASTA file storing query sequences, except when the `--fpkm` flag is used in which case the name is taken from the FASTQ file(s). This ensures the rows are unique in case multiple classification tables are concatenated. Note: the intervening headers would need to be removed, potentially with `grep -v "^Sample"`.
-* **Query** is the name of the classified query sequence (e.g. contig or ORF name).
-* **Marker**: Name of the reference package (i.e. gene or protein name) the query sequence was classified as. If you are unfamiliar with this name, `treesapp info -v` or `treesapp package view description` with the path to the reference package can give you a brief description.
-* **Length**: Length of the query sequence that was aligned to the reference profile HMM and subsequently used for phylogenetic placement. This could be, and usually is, a subsequence of the full-length ORF or protein sequence.
-* **Taxonomy**: Taxonomic label assigned to the query sequence based on LCA alone. Should only be used for development and testing purposes.
-* **Confident_Taxonomy**: Final taxonomic label assigned to the query sequence.
-* **Abundance**: The abundance of the query sequence in the dataset. If `--fpkm` was not used it is set to 1, otherwise it is a fragments per kilobase per million mappable reads (FPKM) value.
-* **iNode**: The internal node number representing where on the reference phylogeny the query sequence was placed.
-* **LWR**: Likelihood weight ratio assigned to the query by RAxML-EPA.
-* **EvoDist**: Sum of all phylogenetic distances calculated by RAxML-EPA as well as the average node-to-tip distances.
-* **Distances**: A comma-separated list of the distances that summed to equal `EvoDist`
+A description of each of the fields can be found under the [`treesapp assign` documentation page](https://github.com/hallamlab/TreeSAPP/wiki/Classifying-sequences-with-treesapp-assign#classification-table). 
 
 # Update the reference package with new sequences
 
-The XmoA_seed reference package was pretty small with just 41 sequences (information was retrieved using `treesapp package view num_seqs -r XmoA_seed/final_outputs/XmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
+The XmoA_seed reference package was pretty small with just 33 sequences (information was retrieved using `treesapp package view num_seqs -r XmoA_seed/final_outputs/XmoA_build.pkl`). Also, there were only bacterial sequences included in this version and we know there are archaeal ammonia oxidizers too! Let's see if we can expand on this seed reference package using the sequences from FunGene.
 
 You have already seen many of these flags and arguments before and they're used again here just to remind TreeSAPP that we want results fast. A couple of new ones are used though.  
 `treesapp update` relies on the outputs produced by `treesapp assign`, it won't take just any old FASTA file. So we'll guide it to the relevant output directory with `--treesapp_output p_amoA_FunGene9.5_isolates_assign/`. From there it will figure out what sequences were classified and what their assigned lineages were.  
@@ -212,14 +184,14 @@ Lastly, we must give it the path to the reference package to update with `--refp
 
 ```bash
 singularity exec treesapp.sif treesapp update \
---fast --bootstraps 0 --headless --overwrite --delete --cluster --trim_align -n 4 -m prot \
+--fast --headless --overwrite --delete --cluster --trim_align -n 4 -m prot \
 --fastx_input XmoA_seed.faa \
 --output XmoA_FunGene_update/ \
 --skip_assign --treesapp_output p_amoA_FunGene9.5_isolates_assign/ \
 --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
-Alright, it looks like 45 new sequences were introduced to the reference package, bringing the total to 86 sequences and more than doubling it's previous size! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
+Alright, it looks like 19 new sequences were introduced to the reference package, bringing the total to 52 sequences! And judging from the taxonomic rank summary printed during runtime both Archaea and Bacteria are now included.
 
 # Annotate clades
 
