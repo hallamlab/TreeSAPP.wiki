@@ -44,12 +44,35 @@ Next, we need to download the fasta files we'll be using to update the McrA refe
 | [Candidatus Korarchaeum cryptofilum](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/948/265/GCA_003948265.1_ASM394826v1/GCA_003948265.1_ASM394826v1_genomic.fna.gz) | Geothermal spring in Yellowstone National Park | [3](#references) |
 | [Candidatus Methanodesulfokores washburnensis](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/947/435/GCA_003947435.1_ASM394743v1/GCA_003947435.1_ASM394743v1_genomic.fna.gz) | Geothermal spring in Yellowstone National Park | [3](#references) |
 
+The FASTA headers will need to be reformatted so TreeSAPP can link the GTDB genome assignments to each query sequence. This can be accomplished with a bash one-liner:
+```bash
+for f in *gz; do name=$( echo $f | sed 's/_genomic.fna.gz//g' ); gunzip -c $f | sed "s/^>/>$name /g" >$name.fasta; done
+```
+
+Feel free to remove the original gzipped assemblies with `rm *_genomic.fna.gz`.
+
 The original reference package that we will update is available for download [here](https://github.com/hallamlab/RefPkgs/raw/master/Methanogenesis/McrA/seed_refpkg/final_outputs/McrA_build.pkl).
 
+With `ls`, the contents of your directory should look like this:
+```
+GCA_003935005.1_ASM393500v1.fasta  GCA_003948265.1_ASM394826v1.fasta   GCA_012026835.1_ASM1202683v1.fasta  treesapp.sif
+GCA_003947435.1_ASM394743v1.fasta  GCA_012026795.1_ASM1202679v1.fasta  refpkgs
+```
 
 # Classifying genome sequences
 
-As discussed [here](https://github.com/hallamlab/TreeSAPP/wiki/Updating-reference-packages#workflow-description) and [here](https://github.com/hallamlab/TreeSAPP/wiki/PmoA-&-AmoA-reference-package-tutorial#update-the-reference-package-with-new-sequences), `treesapp update` relies on the outputs from `treesapp assign` to determine which sequences to update a reference package with. 
+As discussed [here](https://github.com/hallamlab/TreeSAPP/wiki/Updating-reference-packages#workflow-description) and [here](https://github.com/hallamlab/TreeSAPP/wiki/PmoA-&-AmoA-reference-package-tutorial#update-the-reference-package-with-new-sequences), `treesapp update` relies on the outputs from `treesapp assign` to determine which sequences to update a reference package with.
+
+Since we've renamed the sequences in each of the FASTA files, linking them to their genomes we can concatenate them for more efficient processing - running `treesapp assign` once, rather than for each genome.
+
+```
+cat GCA*fasta >archaea_mcra_queries.fasta
+```
+
+Now, we can proceed to run `treesapp assign` on these genomes
+```
+treesapp assign -n 4 --trim_align --refpkg_dir refpkgs/ -i archaea_mcra_queries.fasta -o treesapp_assign_output/
+```
 
 # Working with GTDB-tk output
 
