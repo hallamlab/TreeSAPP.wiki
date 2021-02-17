@@ -1,6 +1,6 @@
 # Introduction
 
-Reference packages are typically built from publicly-available protein sequences, accessioned in the NCBI or available is databases such as EggNOG and PFam. Only using data from these repositories, however, would not adequately capture the known diversity of Earth's biomes. With large evolutionary distances between the query and reference sequences, the majority of taxonomic assignments would be poorly-resolved. To properly address this, sequences from organisms that have either yet to be cultured or published may need to be integrated into select reference packages. In this tutorial we will use genomes with GTDB-tk taxonomic annotations to update the reference package for copper-containing membrane-bound monooxygenases<sup>[2](#references)</sup>. This family contains particulate methane monooxygenase (pMMO) and ammonia monooxygenase (AMO) and together, the reference package for the alpha subunits of these enzymes is called XmoA.
+Reference packages are typically built from publicly-available protein sequences, accessioned in the NCBI or available is databases such as EggNOG and PFam. Only using data from these repositories, however, would not adequately capture the known diversity of Earth's biomes. With large evolutionary distances between the query and reference sequences, the majority of taxonomic assignments would be poorly-resolved. To properly address this, sequences from organisms that have either yet to be cultured or published may need to be integrated into select reference packages. In this tutorial we will use genomes with GTDB-tk taxonomic annotations to update the reference package for the alpha subunit of methyl coenzyme-M reductase (McrA). 
 
 Beginning with downloading all required data, we will used simple shell commands to create the input required for `treesapp update`.
 
@@ -13,18 +13,65 @@ Beginning with downloading all required data, we will used simple shell commands
 - [Prerequisites](#Prerequisites)
 - [Classifying genome sequences](#classifying-genome-sequences)
 - [Working with GTDB-tk output](#working-with-gtdb-tk-output)
-- [Updating XmoA](#updating-xmoa)
+- [Updating McrA](#updating-mcra)
 - [References](#references)
 
 # Prerequisites
+This tutorial relies on a `singularity` or `docker` container for TreeSAPP >= 0.10.0. Alternatively, you can complete the tutorial with TreeSAPP installed via `conda` or `pip` by running commands with the `singularity exec treesapp.sif` parts removed.
+
+Running the tutorial will require approximately 2 Gb of disk space. We will not be running GTDB-tk as part of the tutorial 
+
+To get started, create a directory to work in and move into it.
+```bash
+mkdir ts_tutorial; cd ts_tutorial/
+```
+
+Pull the singularity file (if you haven't already) into this directory and check its version.
+
+```bash
+singularity pull --arch amd64 library://cmorganl/default/treesapp:latest
+mv treesapp_latest.sif treesapp.sif
+singularity exec treesapp.sif treesapp info
+```
+
+Next, we need to download the fasta files we'll be using to update the McrA reference package.
+
+| Organism | Environment | Study |
+| - | - | - |
+| [Archaeoglobi archaeon](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/935/005/GCA_003935005.1_ASM393500v1/GCA_003935005.1_ASM393500v1_genomic.fna.gz)| Juan de Fuca Ridge Subseafloor | [1](#references) |
+| [Methanoperedenaceae](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/012/026/835/GCA_012026835.1_ASM1202683v1/GCA_012026835.1_ASM1202683v1_genomic.fna.gz) | Bioreactor | [2](#references) |
+| [Methanoperedenaceae](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/012/026/795/GCA_012026795.1_ASM1202679v1/GCA_012026795.1_ASM1202679v1_genomic.fna.gz) | Bioreactor | [2](#references) |
+| [Candidatus Korarchaeum cryptofilum](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/948/265/GCA_003948265.1_ASM394826v1/GCA_003948265.1_ASM394826v1_genomic.fna.gz) | Geothermal spring in Yellowstone National Park | [3](#references) |
+| [Candidatus Methanodesulfokores washburnensis](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/947/435/GCA_003947435.1_ASM394743v1/GCA_003947435.1_ASM394743v1_genomic.fna.gz) | Geothermal spring in Yellowstone National Park | [3](#references) |
+
+The original reference package that we will update is available for download [here](https://github.com/hallamlab/RefPkgs/raw/master/Methanogenesis/McrA/seed_refpkg/final_outputs/McrA_build.pkl).
+
 
 # Classifying genome sequences
 
+As discussed [here](https://github.com/hallamlab/TreeSAPP/wiki/Updating-reference-packages#workflow-description) and [here](https://github.com/hallamlab/TreeSAPP/wiki/PmoA-&-AmoA-reference-package-tutorial#update-the-reference-package-with-new-sequences), `treesapp update` relies on the outputs from `treesapp assign` to determine which sequences to update a reference package with. 
+
 # Working with GTDB-tk output
 
-# Updating XmoA
+GTDB<sup>[2](#references)</sup> is an exciting project with the aim of improving the taxonomy for Archaea and Bacteria through standardized genome-based comparisons. While adhering to the currently accepted taxonomic hierarchy, the developers have defined a reference tree of life upon which query genomes can be placed and assigned a putative taxonomic label according to their evolutionary distance to the most closely related references. These distance measurements are from a variety of sources, including phylogenetic placement and MinHash. Any genome can be queried by using GTDB-tk<sup>[3](#references)</sup>.
+The computational resources required to run GTDB-tk far exceed a typical laptop, so the outputs for our genomes have been prebaked. The command used was
+```
+gtdb-tk classify-wf --threads genomes/ -x .fasta
+```
+
+The files we will need to update the McrA reference package are `summary.arc.tsv` and `summary.bac121.tsv`. We can combine these files and pull out the files we need using the `cat` and `awk` commands
+
+```
+cat summary*tsv | grep -v "Lineage" | awk -F"\t" '{ OFS="\t"; print $1,$3 }' >gtdb_classifications.tsv
+```
+
+# Updating McrA
 
 # References
 
-1. Khadka, R., Clothier, L., Wang, L., Lim, C. K., Klotz, M. G., & Dunfield, P. F. (2018). Evolutionary History of Copper Membrane Monooxygenases. Frontiers in Microbiology, 9(October), 1–13. https://doi.org/10.3389/fmicb.2018.02493
-2. Alves, R. J. E., Minh, B. Q., Urich, T., von Haeseler, A., & Schleper, C. (2018). Unifying the global phylogeny and environmental distribution of ammonia-oxidising archaea based on amoA genes. Nature Communications, 9(1), 1517. https://doi.org/10.1038/s41467-018-03861-1
+1. Boyd, J. A., Jungbluth, S. P., Leu, A. O., Evans, P. N., Woodcroft, B. J., Chadwick, G. L., … Tyson, G. W. (2019). Divergent methyl-coenzyme M reductase genes in a deep-subseafloor Archaeoglobi. The ISME Journal, doi: https://doi.org/10.1101/390617. https://doi.org/10.1038/s41396-018-0343-2
+2. Leu, A. O., Cai, C., McIlroy, S. J., Southam, G., Orphan, V. J., Yuan, Z., … Tyson, G. W. (2020). Anaerobic methane oxidation coupled to manganese reduction by members of the Methanoperedenaceae. ISME Journal. https://doi.org/10.1038/s41396-020-0590-x
+3. McKay, L. J., Dlakić, M., Fields, M. W., Delmont, T. O., Eren, A. M., Jay, Z. J., … Inskeep, W. P. (2019). Co-occurring genomic capacity for anaerobic methane and dissimilatory sulfur metabolisms discovered in the Korarchaeota. Nature Microbiology, 4(April). https://doi.org/10.1038/s41564-019-0362-4
+Parks, D. H., Chuvochina, M., Waite, D. W., Rinke, C., Skarshewski, A., Chaumeil, P.-A., & Hugenholtz, P. (2018). A standardized bacterial taxonomy based on genome phylogeny substantially revises the tree of life. Nature Biotechnology, 36(10), 996–1004. https://doi.org/10.1038/nbt.4229
+Chaumeil, P.-A., Mussig, A. J., Hugenholtz, P., & Parks, D. H. (2019). GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database. Bioinformatics, 36(November), 1–3. https://doi.org/10.1093/bioinformatics/btz848
+Alves, R. J. E., Minh, B. Q., Urich, T., von Haeseler, A., & Schleper, C. (2018). Unifying the global phylogeny and environmental distribution of ammonia-oxidising archaea based on amoA genes. Nature Communications, 9(1), 1517. https://doi.org/10.1038/s41467-018-03861-1
