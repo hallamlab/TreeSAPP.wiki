@@ -46,7 +46,7 @@ Next, we need to download the fasta files we'll be using to update the McrA refe
 
 The FASTA headers will need to be reformatted so TreeSAPP can link the GTDB genome assignments to each query sequence. This can be accomplished with a bash one-liner:
 ```bash
-for f in *gz; do name=$( echo $f | sed 's/_genomic.fna.gz//g' ); gunzip -c $f | sed "s/^>/>$name /g" >$name.fasta; done
+for f in *gz; do name=$( echo $f | sed 's/_genomic.fna.gz//g' ); gunzip -c $f | sed "s/^>/>${name}_/g" >$name.fasta; done
 ```
 
 Feel free to remove the original gzipped assemblies with `rm *_genomic.fna.gz`.
@@ -82,13 +82,27 @@ The computational resources required to run GTDB-tk far exceed a typical laptop,
 gtdbtk classify_wf --genome_dir archaea_genomes/ --out_dir archaea_genomes/gtdbtk_output/ -x fasta --cpus 4
 ```
 
-The files we will need to update the McrA reference package are `summary.arc.tsv` and `summary.bac121.tsv`. We can combine these files and pull out the files we need using the `cat` and `awk` commands
+The files we will need to update the McrA reference package is [gtdbtk.ar122.summary.tsv](). We can pull out the fields we need using the `awk` command and reformat some of the fields with `sed`.
 
-```
-cat summary*tsv | grep -v "Lineage" | awk -F"\t" '{ OFS="\t"; print $1,$3 }' >gtdb_classifications.tsv
+```bash
+awk -F"\t" '{ OFS="\t"; print $1,$2 }' gtdbtk.ar122.summary.tsv | \
+sed 's/user_genome/Organism/g' | \
+sed 's/classification/Lineage/g' | \
+sed 's/;/; /g' >gtdb_classifications.tsv
 ```
 
 # Updating McrA
+
+```bash
+treesapp update \
+--refpkg_path refpkgs/McrA_build.pkl \
+--treesapp_output treesapp_assign_output/ \
+--output McrA_update/ \
+--seqs2lineage gtdb_classifications.tsv \
+--fastx_input fungene_9.9_McrA_HMM60_uclust99.faa \
+--cluster -m prot --fast --skip_assign --delete
+```
+
 
 # References
 
