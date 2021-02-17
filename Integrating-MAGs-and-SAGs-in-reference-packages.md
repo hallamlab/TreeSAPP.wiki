@@ -79,7 +79,7 @@ treesapp assign -n 4 --trim_align --refpkg_dir refpkgs/ -i archaea_mcra_queries.
 GTDB<sup>[2](#references)</sup> is an exciting project with the aim of improving the taxonomy for Archaea and Bacteria through standardized genome-based comparisons. While adhering to the currently accepted taxonomic hierarchy, the developers have defined a reference tree of life upon which query genomes can be placed and assigned a putative taxonomic label according to their evolutionary distance to the most closely related references. These distance measurements are from a variety of sources, including phylogenetic placement and MinHash. Any genome can be queried by using GTDB-tk<sup>[3](#references)</sup>.
 The computational resources required to run GTDB-tk far exceed a typical laptop, so the outputs for our genomes have been prebaked. The command used was
 ```
-gtdb-tk classify-wf --threads genomes/ -x .fasta
+gtdbtk classify_wf --genome_dir archaea_genomes/ --out_dir archaea_genomes/gtdbtk_output/ -x fasta --cpus 4
 ```
 
 The files we will need to update the McrA reference package are `summary.arc.tsv` and `summary.bac121.tsv`. We can combine these files and pull out the files we need using the `cat` and `awk` commands
