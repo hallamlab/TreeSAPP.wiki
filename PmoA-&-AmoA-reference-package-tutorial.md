@@ -28,20 +28,20 @@ The protein family we'll be focusing on is that of the copper-containing membran
 
 # Prerequisites
 
-The tutorial relies on a `singularity` or `docker` container with a specific version of TreeSAPP installed (0.10.1). Instructions on how to install `singularity` are available on their website at [sylabs.io](https://sylabs.io/guides/3.5/user-guide/quick_start.html#quick-installation-steps). We will be using the Singularity Image Format (SIF) file available at: https://cloud.sylabs.io/library/cmorganl/default/treesapp.
+This tutorial relies on a `singularity` or `docker` container for TreeSAPP >= 0.10.1. Alternatively, you can complete the tutorial with TreeSAPP installed via `conda` or `pip` by running commands with the `singularity exec treesapp.sif` parts removed.
 
-Running the tutorial will require approximately 1 Gb of disk space.
+Running the tutorial will require approximately 2 Gb of disk space. We will not be running GTDB-tk as part of the tutorial 
 
 To get started, create a directory to work in and move into it.
 ```bash
 mkdir ts_tutorial; cd ts_tutorial/
 ```
 
-Pull the singularity file (if you haven't already) then copy it to this directory and check its version.
+Pull the singularity file (if you haven't already) into this directory and check its version.
 
 ```bash
-singularity pull --arch amd64 library://cmorganl/default/treesapp:0.10.1
-mv treesapp_0.10.1.sif treesapp.sif
+singularity pull --arch amd64 library://cmorganl/default/treesapp:latest
+mv treesapp_latest.sif treesapp.sif
 singularity exec treesapp.sif treesapp info
 ```
 
