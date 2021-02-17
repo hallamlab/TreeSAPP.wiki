@@ -101,7 +101,7 @@ treesapp update \
 --treesapp_output treesapp_assign_output/ \
 --output McrA_update/ \
 --seqs2lineage gtdb_classifications.tsv \
---fastx_input fungene_9.9_McrA_HMM60_uclust99.faa \
+--fastx_input McrA_candidate_references_2020-01-22_uclust99.faa \
 --cluster -m prot --fast --skip_assign --delete --headless
 ```
 
