@@ -53,10 +53,12 @@ Feel free to remove the original gzipped assemblies with `rm *_genomic.fna.gz`.
 
 The original reference package that we will update is available for download [here](https://github.com/hallamlab/RefPkgs/raw/master/Methanogenesis/McrA/seed_refpkg/final_outputs/McrA_build.pkl).
 
+We'll also need the original [FASTA file](https://raw.githubusercontent.com/hallamlab/RefPkgs/master/Methanogenesis/McrA/McrA_candidate_references_2020-01-22_uclust99.faa) used for creating the seed reference package.
+
 With `ls`, the contents of your directory should look like this:
 ```
 GCA_003935005.1_ASM393500v1.fasta  GCA_003948265.1_ASM394826v1.fasta   GCA_012026835.1_ASM1202683v1.fasta  treesapp.sif
-GCA_003947435.1_ASM394743v1.fasta  GCA_012026795.1_ASM1202679v1.fasta  refpkgs
+GCA_003947435.1_ASM394743v1.fasta  GCA_012026795.1_ASM1202679v1.fasta  refpkgs   McrA_candidate_references_2020-01-22_uclust99.faa
 ```
 
 # Classifying genome sequences
