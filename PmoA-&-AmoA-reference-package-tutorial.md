@@ -67,13 +67,16 @@ To remove potential redundant sequences, we'll cluster the candidate reference s
 ```bash
 cat ENOG5028JPK_EggNOGv5.faa TIGR03080.faa arCOG08676_EggNOGv5.faa >XmoA_seed.faa  # Create the input FASTA file
 singularity exec treesapp.sif treesapp create \
---fast --headless --overwrite --cluster --trim_align -n 4 -m prot -p 0.97 \
---fastx_input XmoA_seed.faa \
--c XmoA \
---output XmoA_seed
+  --fast --headless --overwrite --cluster --trim_align \
+  -n 4 \
+  -m prot \
+  -p 0.97 \
+  --fastx_input XmoA_seed.faa \
+  -c XmoA \
+  --output XmoA_seed
 ```
 
-The final reference package file is located in ./XmoA_seed/final_outputs/XmoA_build.pkl. This file contains all the individual components of a reference package (multiple sequence alignment, profile HMM, phylogenetic tree, taxonomic lineages) as well as some other data. These files were bundled up using the [joblib](https://joblib.readthedocs.io/en/latest/persistence.html) Python library. They can be accessed individually using the submodule `treesapp package`.
+The final reference package file is located in `./XmoA_seed/final_outputs/XmoA_build.pkl`. This file contains all the individual components of a reference package (multiple sequence alignment, profile HMM, phylogenetic tree, taxonomic lineages) as well as some other data. These files were bundled up using the [joblib](https://joblib.readthedocs.io/en/latest/persistence.html) Python library. They can be accessed individually using the submodule `treesapp package`.
 
 You'll notice that you're prompted to edit the 'refpkg_code' attribute of the reference package once `treesapp create` finished:
 
@@ -87,7 +90,9 @@ To integrate this package for use in TreeSAPP the following steps must be perfor
 This code must be unique across all the reference packages you're using and follow the same format: first character is alphabetical, followed by four numbers. It's assigned the temporary string 'Z1111' but should be changed if you're using multiple reference packages. Let's change it to 'N0102' with:
 
 ```bash
-singularity exec treesapp.sif treesapp package edit refpkg_code N0102 --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
+singularity exec treesapp.sif treesapp package edit refpkg_code N0102 \
+  --overwrite \
+  --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
 If you plan on just using this one reference package then you don't *really* need to worry about changing it.
@@ -95,7 +100,9 @@ If you plan on just using this one reference package then you don't *really* nee
 We can also modify the reference package's description while we're here.
 
 ```bash
-singularity exec treesapp.sif treesapp package edit description "Alpha subunits of copper membrane monooxygenase enzymes" --overwrite --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
+singularity exec treesapp.sif treesapp package edit description "Alpha subunits of copper membrane monooxygenase enzymes" \
+  --overwrite \
+  --refpkg_path XmoA_seed/final_outputs/XmoA_build.pkl
 ```
 
 # Test the purity of a reference package
