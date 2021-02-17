@@ -45,7 +45,7 @@ mv treesapp_latest.sif treesapp.sif
 singularity exec treesapp.sif treesapp info
 ```
 
-Next, we need to download the fasta files we'll be using to create, update and evaluate our XmoA reference package. They are listed in the file [docs/xmoa_file_list.txt](https://github.com/hallamlab/TreeSAPP/blob/master/docs/xmoa_file_list.txt), so download this to your current working directory and run `wget -i xmoa_file_list.txt`.
+Next, we need to download the fasta files we'll be using to create, update and evaluate our XmoA reference package. They are listed in the file [xmoa_file_list.txt](https://github.com/hallamlab/TreeSAPP/blob/master/docs/xmoa_file_list.txt), so download this to your current working directory and run `wget -i xmoa_file_list.txt`.
 
 # Create a reference package
 
