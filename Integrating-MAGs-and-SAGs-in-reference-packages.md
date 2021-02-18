@@ -4,6 +4,8 @@ Reference packages are typically built from publicly-available protein sequences
 
 Beginning with downloading all required data, we will used simple shell commands to create the input required for `treesapp update`.
 
+Even though we'll be working with metagenome-assembled genomes (MAGs) during this tutorial, the same workflow would work if you wanted to update a reference package using single-cell amplified genomes (SAGs).
+
 **Supported version(s) >=0.10.0**.
 
 ***
@@ -34,7 +36,9 @@ mv treesapp_latest.sif treesapp.sif
 singularity exec treesapp.sif treesapp info
 ```
 
-Next, we need to download the fasta files we'll be using to update the McrA reference package.
+Next, we need to download the fasta files we'll be using to update the McrA reference package. I've selected five recent publications that describe new organisms with the potential for C1-metabolism. These studies sequenced metagenomes and binned contigs into MAGs. All studies also identified at least one novel McrA homolog in a genome, so let's hope we can reproduce this using TreeSAPP's McrA reference package.
+
+Click on each of the organisms to initiate downloading its genome assembly from GenBank.
 
 | Organism | Environment | Study |
 | - | - | - |
@@ -76,15 +80,24 @@ Now, we can proceed to run `treesapp assign` on these genomes
 treesapp assign -n 4 --trim_align --refpkg_dir refpkgs/ -i archaea_mcra_queries.fasta -o treesapp_assign_output/
 ```
 
+You can browse the classification table produced using less to see whether McrA sequences were found in any or all of the genomes.
+```
+less treesapp_assign_output/final_outputs/marker_contig_map.tsv
+```
+
+Five McrA sequences were identified but it looks like McrA was not found in the _Candidatus Korarchaeum cryptofilum_ assembly (GCA_003948265.1_ASM394826v1). Fortunately, the authors did not suggest this organism contained McrA either. Also, we were able to find two copies of McrA in the _Archaeoglobi archaeon_, an observation also noted by the authors of that study.
+
 # Working with GTDB-tk output
 
-GTDB<sup>[2](#references)</sup> is an exciting project with the aim of improving the taxonomy for Archaea and Bacteria through standardized genome-based comparisons. While adhering to the currently accepted taxonomic hierarchy, the developers have defined a reference tree of life upon which query genomes can be placed and assigned a putative taxonomic label according to their evolutionary distance to the most closely related references. These distance measurements are from a variety of sources, including phylogenetic placement and MinHash. Any genome can be queried by using GTDB-tk<sup>[3](#references)</sup>.
-The computational resources required to run GTDB-tk far exceed a typical laptop, so the outputs for our genomes have been prebaked. The command used was
+GTDB<sup>[2](#references)</sup> is an exciting project aiming to improve the taxonomy for Archaea and Bacteria through standardized genome-based comparisons. While adhering to the currently accepted taxonomic hierarchy, the developers have defined a reference tree of life upon which query genomes can be placed and assigned a putative taxonomic label according to their evolutionary distance to the most closely related references. These distance measurements are from a variety of sources, including phylogenetic placement and MinHash. Any genome can be queried by using GTDB-tk<sup>[3](#references)</sup>, and this is how many people are assigning taxonomic labels to their SAGs and MAGs. Likewise, I have used GTDB-tk to assign taxonomic lineages to the MAGs we're using in this tutorial.
+
+Unfortunately, the computational resources required to run GTDB-tk far exceed a typical laptop, so the outputs have been pre-baked.
+The command used was
 ```
 gtdbtk classify_wf --genome_dir archaea_genomes/ --out_dir archaea_genomes/gtdbtk_output/ -x fasta --cpus 4
 ```
 
-The files we will need to update the McrA reference package is [gtdbtk.ar122.summary.tsv](). We can pull out the fields we need using the `awk` command and reformat some of the fields with `sed`.
+The file we will need to update the McrA reference package is [`gtdbtk.ar122.summary.tsv`](https://raw.githubusercontent.com/hallamlab/TreeSAPP/master/docs/gtdbtk.ar122.summary.tsv). We can pull out the fields we need using the `awk` command and reformat some of the fields with `sed`. Typically, there is an accompanying `summary.tsv` file for the bacterial genomes but since the genomes we're using to update the tree are all Archaea we only need the archaeal `summary.tsv` file.
 
 ```bash
 awk -F"\t" '{ OFS="\t"; print $1,$2 }' gtdbtk.ar122.summary.tsv | \
@@ -93,7 +106,13 @@ sed 's/classification/Lineage/g' | \
 sed 's/;/; /g' >gtdb_classifications.tsv
 ```
 
+We now have everything we need to update the original reference package.
+
 # Updating McrA
+
+At this point, adding these new sequences is one command away.
+
+Just like when we update the reference package with sequences that are accessioned in the NCBI, or have NCBI taxid labels, we need to use the `--skip_assign` flag. This lets TreeSAPP know it should look in the `--seqs2lineage` file for taxonomic labels of the five new candidate reference sequences.
 
 ```bash
 treesapp update \
@@ -104,6 +123,10 @@ treesapp update \
 --fastx_input McrA_candidate_references_2020-01-22_uclust99.faa \
 --cluster -m prot --fast --skip_assign --delete --headless
 ```
+
+In the end only one out of the five candidate sequences were included in the updated McrA reference package.
+
+Feel free to identify which one was included using `treesapp package view`.
 
 
 # References
