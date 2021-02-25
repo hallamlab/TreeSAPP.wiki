@@ -124,9 +124,9 @@ treesapp update \
 --cluster -m prot --fast --skip_assign --delete --headless
 ```
 
-In the end only one out of the five candidate sequences were included in the updated McrA reference package.
+Three out of the five candidate sequences were included in the updated McrA reference package, bringing the total number of reference sequences up from 249 to 252.
 
-Feel free to identify which one was included using `treesapp package view`.
+Feel free to identify which ones were included using `treesapp package view`.
 
 
 # References
