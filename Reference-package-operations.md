@@ -4,7 +4,7 @@ TreeSAPP's reference packages are formatted as a single, compressed file known a
 
 With the command `treesapp package`, these become not just viewable but also mutable. The three subcommands of `treesapp package` are `view`, `edit` and `rename`. The usage of all three is very similar in that the same command-line arguments can be provided to these commands. However, it is worth going over some key differences.
 
-**Supported versions >=0.9.7**
+**Supported versions >=0.11.0**
 
 ***
 
@@ -93,6 +93,42 @@ treesapp package edit description 'Photosynthetic reaction center subunit H' -r 
 ```
 
 Modifying the following attributes with `treesapp package edit` is currently not supported: `lineage_ids`, `num_seqs`, `pfit`, `prefix`, `refpkg_suffix`, `sub_model`.
+
+### Files
+
+Editing file-based reference package attributes ('msa', 'profile', 'search_profile', 'tree' and 'model_info') is possible but not recommended. This can be accomplished by editing the attribute with the 'f__' prefix. For example, to change the search_profile attribute you could use:
+```
+treesapp package edit f__search_profile <path to new>.hmm -r <path to refpkg>/<prefix>_build..pkl
+```
+
+### Phenotype annotations
+
+The ability to annotate multiple phenotypes (such as pathway, reaction or substrate) across the leaves in a reference package's tree is one of TreeSAPP's advantages.
+Unfortunately, there is no automated method for knowing these *a priori* so users are burdened with the task of manually curating such annotations.
+There are two ways to go about this, both of which require a two-column table with the phenotype in the second column.
+
+The first method involves compiling the phenotypes of the reference package's taxa. Each taxon is the first column in the table and these do not need to be at the same taxonomic rank. They *do*, however, need to be properly prefixed by their rank (e.g. d__Bacteria). An example can be found for McrA in the [RefPkgs repository](https://github.com/hallamlab/RefPkgs/tree/master/Methanogenesis/McrA/McrA_taxonomy-phenotype_map.tsv).
+
+The annotations can then be associated with the references sequences belonging to each taxon by providing the table to the '--taxa_map' argument.
+
+An example for McrA follows
+```
+treesapp package edit feature_annotations Pathway --taxa_map McrA_taxonomy-phenotype_map.tsv -r ProcessedData/TreeSAPP_output/updates/McrA_build.pkl
+```
+
+The second method attempts automation but there is still plenty of room for mistakes to be made. User feedback is appreciated!
+Here, we will first use `treesapp assign` to classify sequences that are known to have a certain phenotype. Then we will create the table mapping query sequence placement edges to their phenotype.
+
+```
+treesapp assign -i <phenotype X>.fasta -o phenotype_X_assign/
+```
+
+Now, we can get the unique placment edges and write their phenotypes to a new TSV file
+```
+grep -v Query phenotype_X_assign/final_outputs/classifications.tsv | gawk -F"\t" '{ print $8 }' | sort -u | sed 's/$/\tPhenotype/g' >>RefPkg_phenotype_map.tsv
+```
+
+These steps would need to be repeated for each set of sequences that are linked to a phenotype. Once you have completed this you can finally run `treesapp package edit` as before.
 
 # Rename
 
