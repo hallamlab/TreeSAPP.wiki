@@ -92,6 +92,8 @@ To write a new reference package pickle for PuhA with its 'description' attribut
 treesapp package edit description 'Photosynthetic reaction center subunit H' -r Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl --output ~/Desktop/
 ```
 
+Modifying the following attributes with `treesapp package edit` is currently not supported: `lineage_ids`, `num_seqs`, `pfit`, `prefix`, `refpkg_suffix`, `sub_model`.
+
 # Rename
 
 ## Description
