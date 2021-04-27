@@ -4,7 +4,7 @@ This tutorial is meant for users who would like to analyze a gene family lacking
  This tutorial is also useful to people who find a refpkg is
  completely useless to them and would rather start over than use `treesapp update`.
 
-**Supported versions >=0.8.9**
+**Supported versions >=0.10.2**
 
 ***
 
@@ -27,14 +27,14 @@ This subcommand's workflow is visualized below:
 </p>
 
 As you can see `treesapp create` depends on several other open source software.
-Some of these are also dependencies of `treesapp assign` (HMMER, EPA-NG, BMGE) and several are not (FastTree, RAxML-NG, MAFFT, VSEARCH, OD-Seq).
+Some of these are also dependencies of `treesapp assign` (HMMER, EPA-NG, BMGE) and several are not (FastTree, RAxML-NG, MAFFT, MMSeqs2, OD-Seq).
 
 To promote transparency and reproducibility, TreeSAPP assumes that the sequences (either nucleotide or protein)
  are accessioned on the NCBI and therefore available through BioPython's Entrez API.
 This allows TreeSAPP to automatically determine the taxonomic lineage assigned to each sequence without this information
  being provided. Hopefully this means less work for you!
 However, seeing as folks will invariably want to work with the latest sequences, there are ways to 
- provide lineage information for as-of-yet unaccessions sequences (below).
+ provide lineage information for unaccessioned sequences (below).
 
 # Step 1. Reference sequences
 
@@ -51,34 +51,34 @@ Since we're building a reference tree I suggest downloading all full
 
 [EggNOG](http://eggnog5.embl.de/#/app/home) is another source of curated orthologous groups.
 The breadth of families available here is astounding and more often than not they do have the sequences you're looking for.
-What I've found handy is first looking for the Cluster of Orthologous Gene (COG) identifier on NCBI's [Conserved Domains](https://www.ncbi.nlm.nih.gov/Structure/cdd/cdd.shtml) database. Then I'd use that identifier to search for the sequences I'm interested in on EggNOG.  
+What I've found handy is first looking for the Cluster of Orthologous Gene (COG) identifier on NCBI's [Conserved Domains](https://www.ncbi.nlm.nih.gov/Structure/cdd/cdd.shtml) database.
+Then I'd use that identifier to search for the sequences I'm interested in on EggNOG.  
 Unfortunately, the breadth of taxa covered by EggNOG is limited to *just* 5,090 organisms.
 In many cases this is good enough to build a 'seed' reference package, especially if you're building a reference package of a well-conserved, or housekeeping, gene.
 Yet, there are plenty of scenarios where the number of sequences downloaded is just too few for your objective and a more comprehensive reference package is required. More on that below.
 
 ### Alternative sources
 
-EggNOG and FunGene are my favourite sources, though this leaves out
-the vast majority of biological sequence databases for no reason other than simplicity.
-IMG, KEGG, UniProt, Pfam, and other similar databases are all great but they lack an API to retrieve lineage information,
- and therefore this needs to be provided in either a separate table or the FASTA headers.
+EggNOG and FunGene are great resources,
+though this leaves out the vast majority of biological sequence databases for no reason other than simplicity.
+While IMG, KEGG, UniProt, Pfam, and other similar databases are all useful they lack an API to retrieve lineage information,
+ and therefore the lineages need to be provided through other means.
  
-First, the table. The lineage table can be provided using the `--seqs2lineage` argument. The format of the lineage table is tabular or comma-separated with the fields:
+A table mapping sequence names to taxonomic lineages can be provided using the `--seqs2lineage` argument.
+This lineage table can either be tab or comma-separated with the fields:
 
 |SeqID | Organism | Lineage | Domain | Phylum | Class | Order | Family | Genus | Species |
 | - | - | - | - | - | - | - | - | - | - |
 
-'SeqID' must be the first field and it can be a prefix of the query sequences that were placed. This is useful when the queries are contigs (i.e. nucleotide sequences) but the amino acid open-reading frames were classified. Providing the contig name as the 'SeqID' will work.
-Some of these fields are redundant and not all are required. If the “Lineage” field is provided, the separated rank fields (e.g. “Domain”, “Phylum”, etc.) are not needed and vice versa.
-If the lineage field is used there are two things that can help you and TreeSAPP: first off, other non-canonical ranks (e.g. sub-order, super-phylum, etc.) should be removed from the lineage. Secondly, it is best to explicitly include the rank-prefixes in the lineages (d__Archaea; p__Euryarchaeota) so TreeSAPP doesn’t have to do this later. The “Organism” field is also optional and the most resolved rank is used in its place if it is missing.
+'SeqID' must be the first field and it can be a prefix of the query sequences that were placed.
+This is useful when the queries are contigs (i.e. nucleotide sequences) but the amino acid open-reading frames were classified.
+Providing the contig name as the 'SeqID' will work.
 
-The second option, involves modifying the sequence's FASTA header to follow the format:
- >SeqID lineage=cellular organisms; Domain; Phylum; Class [Organism_name]
- 
- where 'SeqID' should be replaced with a temporary, unique accession or ID (e.g. AMH87091),
-  "Domain; Phylum; Class" need to be replaced with the appropriate values for the organism this sequence was derived from, 
-  and `Organism_name` should be replaced with the appropriate organism name, such as 'Candidatus Methanophagales'.
-  No quotes required, though.
+Some fields are redundant and so not all are required.
+If the “Lineage” field is provided, the separated rank fields (e.g. “Domain”, “Phylum”, etc.) are not needed and vice versa.
+If the lineage field is used there are two things that can help you and TreeSAPP: first off, other non-canonical ranks (e.g. sub-order, super-phylum, etc.) should be removed from the lineage. 
+Secondly, it is best to explicitly include the rank-prefixes in the lineages (d__Archaea; p__Euryarchaeota) so TreeSAPP doesn’t have to do this later.
+The “Organism” field is also optional and the most resolved rank is used in its place if it is missing.
 
 # Step 2. Creating the reference package
 
@@ -94,7 +94,10 @@ $ treesapp create \
 --num_procs 8 --molecule prot
 ```
 
-The `--similarity` argument specifies the proportional sequence similarity to cluster the input sequences at. This is very useful when the input fasta includes many sequences from closely related organisms. Using this option alone assumes that you've already clustered these sequences prior to running `treesapp create`. If this is not the case, users **must** include the `--cluster` flag for TreeSAPP to use [vsearch](https://github.com/torognes/vsearch) for sequence clustering.
+The `--similarity` argument specifies the proportional sequence similarity to cluster the input sequences at.
+This is very useful when the input fasta includes many sequences from closely related organisms.
+Using this option alone assumes that you've already clustered these sequences prior to running `treesapp create`.
+If this is not the case, users **must** include the `--cluster` flag for TreeSAPP to use [vsearch](https://github.com/torognes/vsearch) for sequence clustering.
 
 Other options that some may find useful are `--profile`, `--guarantee`, `--accession2taxid`, `--fast`, `--min_taxonomic_rank`, and `--headless`.
 
@@ -124,9 +127,15 @@ These do not need to be in the FASTA provided to `--fasta_input`.
 These files can be downloaded from the NCBI's ftp site [here](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/accession2taxid/).
 We use prot.accession2taxid.
 Note: its only worthwhile if you have many hundreds or thousands of sequences in your input that need to be assigned a lineage.
-Otherwise it is probably faster to just wait for TreeSAPP to send queries to the Entrez database.
+Otherwise, it is probably faster to just wait for TreeSAPP to send queries to the Entrez database.
 
-The `--min_taxonomic_rank` argument specifies the minimum taxonomic rank a sequence's taxonomic lineage must be resolved to. For example, using `--min_taxonomic_rank g` will ensure that all sequences in the reference package have been annotated to the genus, species or strain taxonomic rank. This is useful for removing poorly annotated sequences, such as those from amplicon or metagenome studies and hastily uploaded without properly determining the closest relative.
+The `--min_taxonomic_rank` argument specifies the minimum taxonomic rank a sequence's taxonomic lineage must be resolved to.
+For example, using `--min_taxonomic_rank g` will ensure that all sequences in the reference package have been annotated to the genus, species or strain taxonomic rank.
+This is useful for removing poorly annotated sequences, such as those from amplicon or metagenome studies and hastily uploaded without properly determining the closest relative.
+
+`--deduplicate` is useful to remove nearly identical sequences from a FASTA file before proceeding to build a reference package.
+Specifically, all sequences are clustered at 99.9% identity with MMSeqs2 where the longest sequence from each cluster is selected as the centroid/representative.
+Using `--deduplicate` can save time when taxonomic lineage information needs to be downloaded from Entrez. 
 
 ## Creating multiple versions
 
@@ -153,10 +162,8 @@ Just be sure that you don't use the flag `--delete` during the first build as it
 The final step is to run those final commands that were printed as `treesapp create` completed.
 They should look something like this:
 ```
-To integrate this package for use in TreeSAPP the following steps must be performed:
-1. Replace the current refpkg_code 'Z1111' with:
-`treesapp package edit refpkg_code $code --overwrite --refpkg_path RefPkgs/Translation/RpoB/seed_refpkg/final_outputs/RpoB_build.pkl` where $code is a unique identifier.
-2. Copy RefPkgs/Translation/RpoB/seed_refpkg/final_outputs/RpoB_build.pkl to a directory containing other reference packages you want to analyse. This may be in treesapp_venv/lib/python3.7/site-packages/treesapp//data/ or elsewhere
+To integrate this package for use in TreeSAPP you must copy McrA/seed_refpkg/final_outputs/McrA_build.pkl to a directory containing other reference packages you want to analyse.
+This may be in treesapp_venv/lib/python3.7/site-packages/treesapp//data/ or elsewhere
 ```
 
 These need to be executed outside of `treesapp create` since it looks for all refpkg files in subdirectories

@@ -1,8 +1,11 @@
 # Overview
 
-TreeSAPP's reference packages are formatted as a single, compressed file known as a pickle (.pkl extension). Because they are compressed, they are not human-readable and therefore could be a bit of a black box.
+TreeSAPP's reference packages are formatted as a single, compressed file known as a pickle (.pkl extension).
+Because they are compressed, they are not human-readable and therefore could be a bit of a black box.
 
-With the command `treesapp package`, these become not just viewable but also mutable. The three subcommands of `treesapp package` are `view`, `edit` and `rename`. The usage of all three is very similar in that the same command-line arguments can be provided to these commands. However, it is worth going over some key differences.
+With the command `treesapp package`, these become not just viewable but also mutable. The three subcommands of `treesapp package` are `view`, `edit` and `rename`.
+The usage of all three is very similar in that the same command-line arguments can be provided to these commands.
+However, it is worth going over some key differences.
 
 **Supported versions >=0.11.0**
 
@@ -41,11 +44,14 @@ Miscellaneous options:
 
 ## Description
 
-`treesapp package view` is used to read different attributes of a reference package. By default these are printed to the console window via standard out, meaning these could be piped to other UNIX commands (e.g. awk and sed).
+`treesapp package view` is used to read different attributes of a reference package.
+By default these are printed to the console window via standard out, meaning these could be piped to other UNIX commands (e.g. awk and sed).
 
 ## Usage
 
-Run `treesapp package view -h` to get the complete list of attributes that can be printed by `view`. These are under the 'attributes' argument, as shown above. `view` is able to show multiple attributes from the same command by including different attribute names separated by spaces. For example, to print the name, reference package code, TreeSAPP version, and description of the reference package found at `Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl`
+Run `treesapp package view -h` to get the complete list of attributes that can be printed by `view`. These are under the 'attributes' argument, as shown above. 
+`view` is able to show multiple attributes from the same command by including different attribute names separated by spaces. 
+For example, to print the name, reference package code, TreeSAPP version, and description of the reference package found at `Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl`
 
 ```
 $ treesapp package view prefix refpkg_code ts_version description -r Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl
@@ -56,6 +62,16 @@ description
 TreeSAPP has finished successfully.
 ```
 
+Contents of core reference package files (e.g. the profile HMM, MSA and phylogenetic tree) can also be viewed, or redirected into new files.
+
+```bash
+treesapp package view tree -r Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl >PuhA_tree.nwk
+```
+
+**Note:** The tree's leaf labels are replaced with their respective sequence's description.
+The descriptions are start with the organism name then the sequence accession, separated with a '|' character.
+The 'msa' (multiple sequence alignment) attribute retains the internal identifiers (e.g. '1_PuhA').
+
 # Edit
 
 ## Description
@@ -64,7 +80,9 @@ TreeSAPP has finished successfully.
 
 ## Usage
 
-Unlike `view`, `edit` will only accept -- and therefore modify -- a single attribute. The edited reference package can be written to a new directory or overwrite the original reference package. __Warning__: the reference package will be named based on the 'prefix' attribute and the argument '--output' specifies a directory path. Therefore, writing to the same directory of the original reference package could have unintended consequences!
+Unlike `view`, `edit` will only accept -- and therefore modify -- a single attribute. The edited reference package can be written to a new directory or overwrite the original reference package. 
+__Warning__: the reference package will be named based on the 'prefix' attribute and the argument '--output' specifies a directory path.
+Therefore, writing to the same directory of the original reference package could have unintended consequences!
 
 To write a new reference package pickle for PuhA with its 'description' attribute modified, you could use
 
@@ -76,7 +94,9 @@ Modifying the following attributes with `treesapp package edit` is currently not
 
 ### Files
 
-Editing file-based reference package attributes ('msa', 'profile', 'search_profile', 'tree' and 'model_info') is possible but not recommended. This can be accomplished by editing the attribute with the 'f__' prefix. For example, to change the search_profile attribute you could use:
+Editing file-based reference package attributes ('msa', 'profile', 'search_profile', 'tree' and 'model_info') is possible but not recommended. 
+This can be accomplished by editing the attribute with the 'f__' prefix.
+For example, to change the search_profile attribute you could use:
 ```bash
 treesapp package edit f__search_profile <path to new>.hmm -r <path to refpkg>/<prefix>_build..pkl
 ```
@@ -190,7 +210,8 @@ treesapp package edit lineage_ids RefPkg_lineage_join.tsv --join -o output/ -r <
 
 ## Description
 
-`treesapp package rename` is a special reference package editing operation where multiple attributes are modified to match the new name (i.e. the 'prefix' attribute) of a reference package. This prefix attribute is used in multiple other data collections within a reference package, such as the phylogeny's leaf node names and profile HMM name, so converting them all with `treesapp package edit` could be tedious, if not problematic.
+`treesapp package rename` is a special reference package editing operation where multiple attributes are modified to match the new name (i.e. the 'prefix' attribute) of a reference package.
+This prefix attribute is used in multiple other data collections within a reference package, such as the phylogeny's leaf node names and profile HMM name, so converting them all with `treesapp package edit` could be tedious, if not problematic.
 
 ## Usage
 
