@@ -20,41 +20,21 @@ With the command `treesapp package`, these become not just viewable but also mut
 
 
 ```
-usage: treesapp package [-v] [-h] -r PKG_PATH [PKG_PATH ...] [-o OUTPUT]
-                        [--overwrite]
-                        [{view,edit,rename}] attributes [attributes ...]
+usage: treesapp package [--overwrite] [-v] [-h] [{view,edit,rename}]
 
 Facilitate operations on reference packages
 
 positional arguments:
-  {view,edit,rename}    A subcommand specifying the type of operation to
-                        perform. `treesapp package rename` must be followed
-                        only by 'prefix' and the new value. Example: `treesapp
-                        package rename prefix Xyz -r path/to/Xyz_build.pkl`
-
-Required parameters:
-  -r PKG_PATH [PKG_PATH ...], --refpkg_path PKG_PATH [PKG_PATH ...]
-                        Path to the reference package pickle (.pkl) file.
-  attributes            One or more reference package attributes to view.
-                        Note: edit will only modify a single attribute at a
-                        time. Choices include: boot_tree, cmd, date,
-                        description, f__boot_tree, f__json, f__model_info,
-                        f__msa, f__profile, f__search_profile, f__tree, kind,
-                        lineage_ids, model_info, molecule, msa, num_seqs,
-                        pfit, pid, prefix, profile, profile_length,
-                        refpkg_code, refpkg_suffix, search_profile, sub_model,
-                        tree, tree_tool, ts_version, update
-
-Optional options:
-  -o OUTPUT, --output OUTPUT
-                        Path to an output directory. Default is the current
-                        working directory.
-  --overwrite           When editing a reference package, should the current
-                        file be overwritten?
+  {view,edit,rename}  A subcommand specifying the type of operation to
+                      perform. `treesapp package rename` must be followed only
+                      by 'prefix' and the new value. Example: `treesapp
+                      package rename prefix Xyz -r path/to/Xyz_build.pkl`
 
 Miscellaneous options:
-  -v, --verbose         Prints a more verbose runtime log
-  -h, --help            Show this help message and exit
+  --overwrite         Overwrites previously written output files and
+                      directories
+  -v, --verbose       Prints a more verbose runtime log
+  -h, --help          Show this help message and exit
 ```
 
 # View
@@ -88,7 +68,7 @@ Unlike `view`, `edit` will only accept -- and therefore modify -- a single attri
 
 To write a new reference package pickle for PuhA with its 'description' attribute modified, you could use
 
-```
+```bash
 treesapp package edit description 'Photosynthetic reaction center subunit H' -r Photosynthesis/PuhA/seed_refpkg/final_outputs/PuhA_build.pkl --output ~/Desktop/
 ```
 
@@ -97,7 +77,7 @@ Modifying the following attributes with `treesapp package edit` is currently not
 ### Files
 
 Editing file-based reference package attributes ('msa', 'profile', 'search_profile', 'tree' and 'model_info') is possible but not recommended. This can be accomplished by editing the attribute with the 'f__' prefix. For example, to change the search_profile attribute you could use:
-```
+```bash
 treesapp package edit f__search_profile <path to new>.hmm -r <path to refpkg>/<prefix>_build..pkl
 ```
 
@@ -107,28 +87,79 @@ The ability to annotate multiple phenotypes (such as pathway, reaction or substr
 Unfortunately, there is no automated method for knowing these *a priori* so users are burdened with the task of manually curating such annotations.
 There are two ways to go about this, both of which require a two-column table with the phenotype in the second column.
 
-The first method involves compiling the phenotypes of the reference package's taxa. Each taxon is the first column in the table and these do not need to be at the same taxonomic rank. They *do*, however, need to be properly prefixed by their rank (e.g. d__Bacteria). An example can be found for McrA in the [RefPkgs repository](https://github.com/hallamlab/RefPkgs/tree/master/Methanogenesis/McrA/McrA_taxonomy-phenotype_map.tsv).
+#### Taxonomy-linkage
+
+The first method involves compiling the phenotypes of the reference package's taxa.
+Each taxon is the first column in the table and these do not need to be at the same taxonomic rank.
+They *do*, however, need to be properly prefixed by their rank (e.g. d__Bacteria).
+An example can be found for McrA in the [RefPkgs repository](https://github.com/hallamlab/RefPkgs/tree/master/Methanogenesis/McrA/McrA_taxonomy-phenotype_map.tsv).
 
 The annotations can then be associated with the references sequences belonging to each taxon by providing the table to the '--taxa_map' argument.
 
 An example for McrA follows
-```
+```bash
 treesapp package edit feature_annotations Pathway --taxa_map McrA_taxonomy-phenotype_map.tsv -r ProcessedData/TreeSAPP_output/updates/McrA_build.pkl
 ```
 
-The second method attempts automation but there is still plenty of room for mistakes to be made. User feedback is appreciated!
-Here, we will first use `treesapp assign` to classify sequences that are known to have a certain phenotype. Then we will create the table mapping query sequence placement edges to their phenotype.
+If your phenotype is linked taxonomically (i.e. there are not multiple different phenotypes present in the same taxonomic group),
+you are free to reuse this table whenever you create or update a reference package.
 
-```
+#### Phylogeny-linkage
+
+The second method attempts automation but there is still plenty of room for mistakes to be made. User feedback is appreciated!
+Here, we will first use `treesapp assign` to classify sequences that are known to have a certain phenotype.
+Then we will create the table mapping query sequence placement edges to their phenotype.
+
+```bash
 treesapp assign -i <phenotype X>.fasta -o phenotype_X_assign/
 ```
 
-Now, we can get the unique placment edges and write their phenotypes to a new TSV file
-```
+Now, we can get the unique placement edges and write their phenotypes to a new TSV file
+```bash
 grep -v Query phenotype_X_assign/final_outputs/classifications.tsv | gawk -F"\t" '{ print $8 }' | sort -u | sed 's/$/\tPhenotype/g' >>RefPkg_phenotype_map.tsv
 ```
 
 These steps would need to be repeated for each set of sequences that are linked to a phenotype. Once you have completed this you can finally run `treesapp package edit` as before.
+
+### Reference sequence lineages
+
+Users are able to edit the taxonomic lineages of their reference package after it has been created.
+This may be useful when beginning with NCBI-based lineages then switching to [GTDB](https://gtdb.ecogenomic.org/) for better resolution, or demanding a genome-based taxonomy.
+TreeSAPP also truncates taxonomic lineages if a canonical rank is missing, such as with NCBI's lineage for [Cyanobacteria](https://pubmed.ncbi.nlm.nih.gov/31618454/).
+Editing the 'lineage_ids' attribute could restore a complete taxonomic lineage to these sequences.
+There are two options for updating a reference package's taxonomic lineages, to address small and large-scale changes.
+
+#### Small-scale
+
+When relatively few lineages need to be changed, `treesapp package edit` can be provided a table with all sequence identifiers present in the reference package.
+Begin by creating a table with the original lineages then editing this to ensure compatibility.
+
+```bash
+treesapp package view lineage_ids -r <path to refpkg dir>/<name>_build.pkl >RefPkg_lineage_ids.tsv
+```
+
+Once you've saved your lineage changes you can edit the reference package with RefPkg_lineage_ids.tsv.
+It's always a good idea to edited reference packages to a new directory in case tables contain a mistake.
+The following example will write the updated reference package to a directory called 'output'.
+
+```bash
+treesapp package edit lineage_ids RefPkg_lineage_ids.tsv -r <path to refpkg dir>/<name>_build.pkl -o output/
+```
+
+#### Large-scale
+
+This example is meant for replacing multiple lineages with the least amount of effort.
+It requires a two-column tab or comma-delimited table for the old and new lineages, respectively.
+The table can have a header if the first character is a '#'.
+
+The key difference in this `edit` command is including '--join'.
+This flag indicates a left-join be performed with the original taxonomic lineages.
+By performing a left-join not all original lineages need to be in the first column of the table, leaving those omitted unchanged.
+In the following example the file RefPkg_lineage_join.tsv would contain all lineages to be changed.
+
+```bash
+treesapp package edit lineage_ids RefPkg_lineage_join.tsv --join -o output/ -r <path to refpkg dir>/<name>_build.pkl
+```
 
 # Rename
 
@@ -138,9 +169,10 @@ These steps would need to be repeated for each set of sequences that are linked 
 
 ## Usage
 
-The `rename` subcommand requires the 'prefix' attribute to still be specified and it will not work otherwise. Beyond this, it's nearly identical in usage to `edit`.
+The `rename` subcommand requires the 'prefix' attribute to still be specified.
+Beyond this, it's nearly identical in usage to `edit`.
 
-```
+```bash
 treesapp package rename prefix Photo-R-C-S-H -r ~/Desktop/PuhA_build.pkl -o ~/Desktop/
 ```
 
