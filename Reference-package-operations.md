@@ -85,14 +85,38 @@ treesapp package edit f__search_profile <path to new>.hmm -r <path to refpkg>/<p
 
 The ability to annotate multiple phenotypes (such as pathway, reaction or substrate) across the leaves in a reference package's tree is one of TreeSAPP's advantages.
 Unfortunately, there is no automated method for knowing these *a priori* so users are burdened with the task of manually curating such annotations.
+Reference packages can store multiple phenotypes in their 'feature_annotations' attribute,
+making them useful vehicles for storing and sharing annotations at many levels of sequence and taxonomic resolution.
+
+These annotations also don't necessarily need to be based on phenotype.
+They could be as arbitrary as ecosystems they were isolated from, or whether they have been biochemically characterized.
+
 There are two ways to go about this, both of which require a two-column table with the phenotype in the second column.
 
 #### Taxonomy-linkage
 
 The first method involves compiling the phenotypes of the reference package's taxa.
-Each taxon is the first column in the table and these do not need to be at the same taxonomic rank.
-They *do*, however, need to be properly prefixed by their rank (e.g. d__Bacteria).
-An example can be found for McrA in the [RefPkgs repository](https://github.com/hallamlab/RefPkgs/tree/master/Methanogenesis/McrA/McrA_taxonomy-phenotype_map.tsv).
+Each taxon is the first column in the table, and these do not need to be at the same taxonomic rank.
+The second column stores the phenotype property for its corresponding taxonomic group.
+Not all sequences need to be annotated in this phenotypes table.
+It is often the case that some sequences or even large groups of organisms have yet to be characterized. And that's okay.
+An example can be found for McrA in the [RefPkgs repository](https://github.com/hallamlab/RefPkgs/tree/master/Methanogenesis/McrA/McrA_taxonomy-phenotype_map.tsv),
+called [Mcr_taxonomy-phenotype_map.tsv](https://github.com/hallamlab/TreeSAPP/blob/master/tests/test_data/Mcr_taxonomy-phenotype_map.tsv).
+
+In our Mcr example, the phenotypes are the different alkane-transforming pathways (i.e. methanogenesis and methanotrophy).
+Here are the first few rows:
+
+| | |
+|-|-|
+| g__Methanothrix | Aceticlastic |
+| o__Methanomicrobiales | CO2-dependent hydrogenotrophy |
+| o__Methanocellales | CO2-dependent hydrogenotrophy |
+| Methanoflorens stordalenmirensis | CO2-dependent hydrogenotrophy |
+| p__Candidatus Verstraetearchaeota | CH3-dependent hydrogenotrophy |
+
+As you can see some taxonomic labels have rank-prefixes (e.g. 'p__' to indicate the rank of Phylum), and some do not.
+The difference is those that do can refer to all reference leaves that belong to that lineage while those that do not (like '*Methanoflorens stordalenmirensis*') can only refer to the leaves whose organism name match the taxonomic label.
+Additionally, to have even finer-grained control, you are able to use a sequence's accession ID instead of a taxonomic label*.
 
 The annotations can then be associated with the references sequences belonging to each taxon by providing the table to the '--taxa_map' argument.
 
@@ -107,6 +131,7 @@ you are free to reuse this table whenever you create or update a reference packa
 #### Phylogeny-linkage
 
 The second method attempts automation but there is still plenty of room for mistakes to be made. User feedback is appreciated!
+
 Here, we will first use `treesapp assign` to classify sequences that are known to have a certain phenotype.
 Then we will create the table mapping query sequence placement edges to their phenotype.
 
