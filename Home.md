@@ -2,7 +2,7 @@
 
 ## Documentation
 
-You will find all of our documentation for the current release below and in the sidebar to the right. It is divided into two main sections:
+You will find all of our documentation for the current release below and in the sidebar to the right. It is divided into three sections:
 
 * **Installation**
     * [Installing TreeSAPP](https://github.com/hallamlab/TreeSAPP/wiki/Installing-TreeSAPP)
@@ -26,7 +26,3 @@ You will find all of our documentation for the current release below and in the 
 * [Interpreting `treesapp assign` results]()
 
 Don't see what you're looking for? Create an issue using the GitHub issue tracker.
-
-## Miscellany
-
-Curious about the release names? They're inspired from [cmorganl](https://github.com/cmorganl)'s deep love of coffee. Because, to be honest, this wouldn't exist without coffee! First component is a roast level and the second component is a coffee growing region that he's interested in. We realize coffee can get only so roasted (and who wants that French roast anyway?) so it will eventually just become names of coffee growing regions.
