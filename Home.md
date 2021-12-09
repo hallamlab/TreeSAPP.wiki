@@ -22,6 +22,8 @@ You will find all of our documentation for the current release below and in the 
   * [PmoA and AmoA](https://github.com/hallamlab/TreeSAPP/wiki/PmoA-&-AmoA-reference-package-tutorial)
   * [Integrating MAGs and SAGs in reference packages](https://github.com/hallamlab/TreeSAPP/wiki/Integrating-MAGs-and-SAGs-in-reference-packages)
 
+General pointers regarding TreeSAPP usage and behaviour can be found [here](https://github.com/hallamlab/TreeSAPP/wiki/General).
+
 ### Yet to come
 * [Interpreting `treesapp assign` results]()
 
