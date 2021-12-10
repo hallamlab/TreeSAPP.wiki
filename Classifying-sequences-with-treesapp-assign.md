@@ -14,6 +14,7 @@ TreeSAPP's gene-centric classification workflow assigns both a gene name and tax
   * [recommended arguments](#recommended-arguments)
   * [targeted classifications](#targeted-classifications)
   * [abundance estimates](#abundance-estimates)
+  * [checkpointing](#checkpointing)
 * [Outputs](#outputs)
   * [classification table](#classification-table)
   * [iTOL inputs](#itol-inputs)
@@ -87,6 +88,11 @@ To analyze just the McrABG subunits (last three rows), you could include `-t Mcr
 BWA is used to both index the classified nucleotide ORF sequences, and align reads to this index <sup>[7](#references)</sup>. [`samsum`](https://github.com/hallamlab/samsum), a Python package dependency, parses the SAM file written and calculates normalized relative abundance values of each ORF.
 
 **Note**: This routine is only available if a genome was provided and Prodigal was run - we cannot map DNA reads to protein sequences.
+
+## Checkpointing
+
+`treesapp assign` supports restarting from incomplete output (i.e. checkpoints), as described in the [general notes](https://github.com/hallamlab/TreeSAPP/wiki/General#checkpointing).
+Additionally, the `--stage` argument can be used to control what stages are completed, where all stages up to and including the one specified are ran.
 
 # Outputs
 
