@@ -3,15 +3,6 @@ If you do not already have the dependencies for TreeSAPP installed on your compu
  
 TreeSAPP can find these if they are already installed somewhere in your environment's PATH (e.g. /usr/local/bin/).
  Your path variable can be printed by typing `echo $PATH` on Linux and Mac systems.
- 
-Alternatively, if you want to keep these versions separate from those in your PATH you can also store these in your TreeSAPP installation's
- `sub_binaries/` directory. If you cloned TreeSAPP into your `~/bin/` directory,
- then copy all dependency executables into `~/bin/TreeSAPP/sub_binaries/`.
- Things a little more complicated if TreeSAPP was installed via `pip`.
- First, identify the location of your `treesapp` executable with `which treesapp`.
- An example location is `~/treesapp_venv/bin/treesapp`.
- Relative to here, `sub_binaries/` is in `~/treesapp_venv/lib/python3.7/site-packages/treesapp/sub_binaries/`.
- Your path will be different if you are using a Python 3 version other than 3.7.
 
 # Required
 
@@ -60,6 +51,15 @@ RAxML-NG is the next generation of RAxML - the previous workhorse of TreeSAPP. I
 **Recommended version**: >=1.0.0
 
 **Citation**: Kozlov, A. M., Darriba, D., Flouri, T., Morel, B., & Stamatakis, A. (2019). RAxML-NG: a fast, scalable and user-friendly tool for maximum likelihood phylogenetic inference. Bioinformatics, 35(21), 4453–4455. https://doi.org/10.1093/bioinformatics/btz305
+
+## System Dependencies
+
+Some of the Python packages depend on Linux libraries to compile.
+If you're experiencing issues installing some Python packages, try installing the following (for Ubuntu):
+
+* `libsqlite3-dev`
+* `python-tk`
+* `libffi-dev`
 
 # Optional
 
@@ -121,6 +121,6 @@ BWA can be installed using [conda](https://anaconda.org/bioconda/bwa) or by foll
 **Citation**: Li, H. (2013). Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM.
  ArXiv Preprint ArXiv, 00(00), 3. https://doi.org/arXiv:1303.3997
 
-## Finishing up
+# Finishing up
 I hope that wasn't too painful. If you think you have installed everything, try running `treesapp info`!
 It will check for the required executables up front and you will be quickly notified if some are missing or TreeSAPP is unable to find them.
