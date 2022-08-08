@@ -24,6 +24,8 @@ You will find all of our documentation for the current release below and in the 
 
 General pointers regarding TreeSAPP usage and behaviour can be found [here](https://github.com/hallamlab/TreeSAPP/wiki/General).
 
+Answers to FAQs are [here](https://github.com/hallamlab/TreeSAPP/wiki/Frequently-Asked-Questions).
+
 ### Yet to come
 * [Interpreting `treesapp assign` results]()
 
